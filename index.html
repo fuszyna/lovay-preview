@@ -12,13 +12,14 @@
   <style>
     :root { color-scheme: dark; --cream: #F5EDE0; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #052d2c; color: var(--cream); font-family: 'Inter Tight', sans-serif; }
+    html, body { background: #021a1c; }
+    body { margin: 0; color: var(--cream); font-family: 'Inter Tight', sans-serif; }
     html { scroll-behavior: auto; overflow-anchor: none; }
     [hidden] { display: none !important; }
     a { color: inherit; text-decoration: none; }
     a:focus-visible, button:focus-visible { outline: 2px solid #f1d780; outline-offset: 6px; }
     .film { position: relative; height: 1065vh; height: 1065svh; }
-    .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+    .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
     .video, .shade { position: absolute; inset: 0; width: 100%; height: 100%; }
     .video { object-fit: cover; z-index: -3; }
     .first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -4; }
@@ -62,19 +63,19 @@
     html.portrait .copy h2 { font-size: clamp(26px, 7vw, 34px); }
     html.portrait .copy p { font-size: clamp(15px, 4vw, 16px); margin-top: 16px; }
     html.portrait .shade { background: linear-gradient(0deg, #011315e6, #01131599 35%, transparent 75%); }
-    html.static.portrait .copy { top: auto; bottom: auto; justify-content: flex-end; padding: 60svh 20px calc(110px + env(safe-area-inset-bottom, 0px)); }
+    html.static.portrait .copy { top: auto; bottom: auto; justify-content: flex-end; padding: 60vh 20px calc(110px + env(safe-area-inset-bottom, 0px)); padding-top: 60lvh; }
     html.static.portrait .copy-content { max-width: none; }
     html.static.portrait .copy::before { background: linear-gradient(0deg, #011315ed, #01131599 40%, transparent 80%); }
     html.static .video, html.static .first-frame, html.static .shade, html.static .logo, html.static .hint, html.static .loader { display: none; }
     /* The same text nodes become three independent illustrated chapters. */
     html.static .film { height: auto; }
     html.static .stage { position: relative; height: auto; overflow: visible; }
-    html.static .copy { position: relative; isolation: isolate; top: auto; left: auto; transform: none; width: 100%; max-width: none; min-height: 100vh; min-height: 100svh; padding: 160px 7vw 100px; display: flex; flex-direction: column; justify-content: center; opacity: 1 !important; visibility: visible !important; }
+    html.static .copy { position: relative; isolation: isolate; top: auto; left: auto; transform: none; width: 100%; max-width: none; min-height: 100vh; min-height: 100lvh; padding: 160px 7vw 100px; display: flex; flex-direction: column; justify-content: center; opacity: 1 !important; visibility: visible !important; }
     html.static .copy::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #011315b8, #01131555 60%, transparent); }
     html.static .stop-image { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
     html.static .copy-content { max-width: 520px; }
     @media (max-width: 767px) {
-      html.static .copy { justify-content: flex-end; padding: 60vh 20px 100px; padding-top: 60svh; }
+      html.static .copy { justify-content: flex-end; padding: 60vh 20px 100px; padding-top: 60lvh; }
       html.static .copy::before { background: linear-gradient(0deg, #011315ed, #01131599 40%, transparent 80%); }
     }
   </style>
@@ -378,6 +379,10 @@
       $('.skip').addEventListener('click', cancelAuto);
       addEventListener('scroll', onScroll, { passive: true });
       function resizeMedia() {
+        // Mobile Safari fires 'resize' when the URL bar collapses/expands (height-only change).
+        // Only react to a real layout change (width change, i.e. rotation), so the cached
+        // scroll-range height doesn't jump every time the chrome shows/hides.
+        if (innerWidth === viewportWidth) return;
         const nextMedia = selectMedia();
         const previousProgress = progress;
         const previousTime = ready ? video.currentTime : resumeTime;
