@@ -20,7 +20,7 @@
     a:focus-visible, button:focus-visible { outline: 2px solid #f1d780; outline-offset: 6px; }
     .film { position: relative; height: 1850vh; height: var(--film-height, 1850lvh); }
     .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
-    .video, .shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .video, .shade, .garden-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
     .video { object-fit: cover; z-index: -3; }
     .first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -4; }
     .loader { position: absolute; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: 160px; z-index: 4; display: grid; place-content: center; gap: 12px; opacity: .75; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -29,6 +29,9 @@
     .loader progress::-webkit-progress-value { background: var(--cream); }
     .loader progress::-moz-progress-bar { background: var(--cream); }
     .shade { z-index: -2; pointer-events: none; background: linear-gradient(90deg, #01131599, #01131540 40%, transparent 72%); opacity: 0; }
+    .garden-shade { z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 55%); opacity: 0; }
+    html.portrait .garden-shade, html.static .garden-shade { display: none; }
+    html:not(.portrait) .copy--garden .copy-content { text-shadow: 0 1px 18px rgba(0,0,0,.55); }
     .topbar { position: absolute; z-index: 5; top: 0; right: 0; padding: 28px 5vw; text-align: right; }
     nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 14px; text-shadow: 0 1px 12px #001c1c; }
     nav span { opacity: .5; }
@@ -38,7 +41,12 @@
     .baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
     .copy { position: absolute; left: 7vw; top: 50%; transform: translateY(-50%); width: calc(100% - 14vw); max-width: 520px; opacity: 0; visibility: hidden; }
     .stop-image { display: none; }
-    h2 { margin: 0; font-family: 'Source Serif 4', serif; font-size: clamp(30px, 3.6vw, 54px); font-weight: 300; line-height: 1.1; letter-spacing: -.035em; }
+    h2 { margin: 0; font-family: 'Source Serif 4', serif; font-size: clamp(30px, 3.6vw, 54px); font-weight: 300; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
+    @media (min-width: 768px) {
+      html:not(.portrait) .copy--ai, html.static:not(.portrait) .copy--ai .copy-content { max-width: 820px; }
+      html.static:not(.portrait) .copy--ai { max-width: none; }
+      html.static:not(.portrait) .copy--garden::before { background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 55%), linear-gradient(90deg, #011315b8, #01131555 60%, transparent); }
+    }
     p { margin: 24px 0 0; font-size: 18px; line-height: 1.5; }
     .chapter { position: fixed; z-index: 8; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); border: 1px solid #f5ede02b; border-radius: 30px; padding: 9px 16px; background: #031c26a6; color: var(--cream); font-size: 12px; white-space: nowrap; pointer-events: none; }
     .hint { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); font-size: 10px; letter-spacing: .16em; opacity: 0; pointer-events: none; }
@@ -87,6 +95,7 @@
         <img class="first-frame" src="stop0.jpg" alt="">
         <video class="video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
         <div class="shade"></div>
+        <div class="garden-shade" aria-hidden="true"></div>
         <div class="loader" role="status" aria-label="Loading film">
           <progress max="100" value="0" aria-label="Film download progress"></progress>
           <span class="download-status">0%</span>
@@ -121,23 +130,23 @@
             <p>It keeps learning – from every post, every campaign, every result.</p>
           </div>
         </article>
-        <article class="copy" data-movement="2" data-stop="34.66" data-chapter="The living system" aria-labelledby="stop4-title">
+        <article class="copy copy--ai" data-movement="2" data-stop="34.66" data-chapter="The living system" aria-labelledby="stop4-title">
           <img class="stop-image" src="stop4.jpg" alt="The underwater journey continues toward a garden.">
           <div class="copy-content">
-            <h2 id="stop4-title">This is where AI comes in –<br>not as a shortcut, but as a system.</h2>
+            <h2 id="stop4-title">This is where AI <span style="white-space:nowrap">comes in –</span><br>not as a shortcut, but as a system.</h2>
           </div>
         </article>
-        <article class="copy" data-movement="2" data-stop="40.66" data-chapter="The living system" aria-labelledby="stop5-title">
+        <article class="copy copy--garden" data-movement="2" data-stop="40.66" data-chapter="The living system" aria-labelledby="stop5-title">
           <img class="stop-image" src="stop5.jpg" alt="An underwater garden waits in the darkness.">
           <div class="copy-content">
-            <h2 id="stop5-title">Your brand creates content. Runs campaigns. Collects data.</h2>
+            <h2 id="stop5-title">Your brand creates&nbsp;content. Runs&nbsp;campaigns. Collects&nbsp;data.</h2>
             <p>But how much of what you learn actually shapes what you do next?</p>
           </div>
         </article>
-        <article class="copy" data-movement="2.8" data-stop="48.66" data-chapter="The living system" aria-labelledby="stop6-title">
+        <article class="copy copy--garden" data-movement="2.8" data-stop="48.66" data-chapter="The living system" aria-labelledby="stop6-title">
           <img class="stop-image" src="stop6.jpg" alt="The underwater garden lights up as a living system.">
           <div class="copy-content">
-            <h2 id="stop6-title">Every campaign informs the next.<br>Every insight shapes the creative.<br>Every round starts smarter.</h2>
+            <h2 id="stop6-title">Every campaign informs the&nbsp;next.<br>Every insight shapes the&nbsp;creative.<br>Every round starts&nbsp;smarter.</h2>
           </div>
         </article>
         <div class="hint" aria-hidden="true">Scroll</div>
@@ -158,6 +167,7 @@
       const $ = selector => document.querySelector(selector);
       const root = document.documentElement, film = $('.film'), stage = $('.stage');
       const video = $('.video'), logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
+      const gardenShade = $('.garden-shade');
       const loader = $('.loader'), meter = $('progress'), status = $('.download-status');
       const copies = [...document.querySelectorAll('.copy')], pill = $('.chapter');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -270,15 +280,17 @@
       function paint() {
         const time = video.currentTime;
         logo.style.opacity = String(1 - clamp((time - 1.6) / 1));
-        let strongest = 0;
+        let strongest = 0, gardenOpacity = 0;
         copies.forEach((copy, i) => {
           const opacity = ready ? textOpacity(progress, i) : 0;
           copy.style.opacity = String(opacity);
           copy.style.visibility = opacity > 0 ? 'visible' : 'hidden';
           copy.setAttribute('aria-hidden', String(opacity === 0));
           strongest = Math.max(strongest, opacity);
+          if (copy.classList.contains('copy--garden')) gardenOpacity = Math.max(gardenOpacity, opacity);
         });
         shade.style.opacity = String(strongest);
+        gardenShade.style.opacity = String(gardenOpacity);
         hint.style.opacity = String(!automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
         let chapter = 0;
         for (let i = 1; i < stops.length; i++) {
