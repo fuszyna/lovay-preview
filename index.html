@@ -18,7 +18,7 @@
     [hidden] { display: none !important; }
     a { color: inherit; text-decoration: none; }
     a:focus-visible, button:focus-visible { outline: 2px solid #f1d780; outline-offset: 6px; }
-    .film { position: relative; height: 1065vh; height: 1065svh; }
+    .film { position: relative; height: 1850vh; height: var(--film-height, 1850lvh); }
     .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
     .video, .shade { position: absolute; inset: 0; width: 100%; height: 100%; }
     .video { object-fit: cover; z-index: -3; }
@@ -67,7 +67,7 @@
     html.static.portrait .copy-content { max-width: none; }
     html.static.portrait .copy::before { background: linear-gradient(0deg, #011315ed, #01131599 40%, transparent 80%); }
     html.static .video, html.static .first-frame, html.static .shade, html.static .logo, html.static .hint, html.static .loader { display: none; }
-    /* The same text nodes become three independent illustrated chapters. */
+    /* The same text nodes become independent illustrated stops. */
     html.static .film { height: auto; }
     html.static .stage { position: relative; height: auto; overflow: visible; }
     html.static .copy { position: relative; isolation: isolate; top: auto; left: auto; transform: none; width: 100%; max-width: none; min-height: 100vh; min-height: 100lvh; padding: 160px 7vw 100px; display: flex; flex-direction: column; justify-content: center; opacity: 1 !important; visibility: visible !important; }
@@ -100,25 +100,44 @@
           <a class="skip" href="#tovabb">Skip to the offer ↓</a>
         </header>
         <div class="logo" aria-label="lovay"><span class="logo-text">lovay</span><span class="baseline"></span></div>
-        <article class="copy" aria-labelledby="stop1-title">
+        <article class="copy" data-movement="3" data-stop="9.57" data-chapter="Beneath the surface" aria-labelledby="stop1-title">
           <img class="stop-image" src="stop1.jpg" alt="A pearl rests in a sea anemone.">
           <div class="copy-content">
             <h2 id="stop1-title">The ideas that set a brand apart are rarely found on the surface.</h2>
             <p>Standing out takes more than another trend, another post, another tool.</p>
           </div>
         </article>
-        <article class="copy" aria-labelledby="stop2-title">
+        <article class="copy" data-movement="1.4" data-stop="14.62" data-chapter="Coming alive" aria-labelledby="stop2-title">
           <img class="stop-image" src="stop2.jpg" alt="The glowing pearl brings the flower to life, connecting threads of light.">
           <div class="copy-content">
             <h2 id="stop2-title">It starts with understanding who your brand really is.</h2>
             <p>What it stands for, what it means to people, and what makes it truly valuable.</p>
           </div>
         </article>
-        <article class="copy" aria-labelledby="stop3-title">
+        <article class="copy" data-movement="4.2" data-stop="29.66" data-chapter="Always learning" aria-labelledby="stop3-title">
           <img class="stop-image" src="stop3.jpg" alt="A vast underwater cavern with a column of light.">
           <div class="copy-content">
             <h2 id="stop3-title">But great marketing doesn't stop at one great idea.</h2>
             <p>It keeps learning – from every post, every campaign, every result.</p>
+          </div>
+        </article>
+        <article class="copy" data-movement="2" data-stop="34.66" data-chapter="The living system" aria-labelledby="stop4-title">
+          <img class="stop-image" src="stop4.jpg" alt="The underwater journey continues toward a garden.">
+          <div class="copy-content">
+            <h2 id="stop4-title">This is where AI comes in –<br>not as a shortcut, but as a system.</h2>
+          </div>
+        </article>
+        <article class="copy" data-movement="2" data-stop="40.66" data-chapter="The living system" aria-labelledby="stop5-title">
+          <img class="stop-image" src="stop5.jpg" alt="An underwater garden waits in the darkness.">
+          <div class="copy-content">
+            <h2 id="stop5-title">Your brand creates content. Runs campaigns. Collects data.</h2>
+            <p>But how much of what you learn actually shapes what you do next?</p>
+          </div>
+        </article>
+        <article class="copy" data-movement="2.8" data-stop="48.66" data-chapter="The living system" aria-labelledby="stop6-title">
+          <img class="stop-image" src="stop6.jpg" alt="The underwater garden lights up as a living system.">
+          <div class="copy-content">
+            <h2 id="stop6-title">Every campaign informs the next.<br>Every insight shapes the creative.<br>Every round starts smarter.</h2>
           </div>
         </article>
         <div class="hint" aria-hidden="true">Scroll</div>
@@ -155,13 +174,18 @@
         copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = `${prefix}${i + 1}.jpg`; });
       }
       updateMedia();
-      const names = ['Beneath the surface', 'Coming alive', 'Always learning'];
-      const holds = [[3, 3.35], [4.75, 5.1], [9.3, 9.65]];
-      const timelineEnd = holds[2][1];
+      const names = copies.map(copy => copy.dataset.chapter);
+      // Each stop defines its incoming movement in viewport heights.
+      let timelineEnd = 0;
+      const holds = copies.map(copy => {
+        const start = timelineEnd + Number(copy.dataset.movement);
+        timelineEnd = start + .35;
+        return [start, timelineEnd];
+      });
       const introEnd = (holds[0][0] + holds[0][1]) / 2;
       const epsilon = 1 / 48;
       const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
-      let stops = [9.57, 14.62, 29.66];
+      let stops = copies.map(copy => Number(copy.dataset.stop));
       let mode = 'loading', ready = false, frame = 0, last = 0;
       let current = 0, target = 0, progress = 0, height = 1, top = 0;
       let automatic = null, autoUsed = false;
@@ -193,6 +217,7 @@
       }
       function measure() {
         height = Math.max(1, stage.clientHeight);
+        if (mode !== 'static') film.style.setProperty('--film-height', `${(timelineEnd + 1) * height}px`);
         top = film.getBoundingClientRect().top + scrollY;
         positionLogo();
         onScroll();
@@ -212,7 +237,7 @@
           }
           if (p <= end) return stops[i];
         }
-        return stops[2];
+        return stops[stops.length - 1];
       }
       function textOpacity(p, i) {
         const [start, end] = holds[i];
@@ -255,7 +280,11 @@
         });
         shade.style.opacity = String(strongest);
         hint.style.opacity = String(!automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
-        const chapter = time >= stops[2] - epsilon * 2 ? 2 : time >= stops[1] - epsilon * 2 ? 1 : 0;
+        let chapter = 0;
+        for (let i = 1; i < stops.length; i++) {
+          if (time < stops[i] - epsilon * 2) break;
+          chapter = i;
+        }
         if (pill.textContent !== names[chapter]) pill.textContent = names[chapter];
         pill.hidden = scrollY >= top + film.offsetHeight - height;
       }
@@ -330,7 +359,7 @@
         copies.forEach(copy => copy.setAttribute('aria-hidden', 'true'));
         measure();
         try {
-          const response = await fetch(media === 'portrait' ? 'film_1-3_portrait.mp4' : media === 'mobile' ? 'film_1-3_mobile.mp4' : 'film_1-3.mp4', { signal });
+          const response = await fetch(media === 'portrait' ? 'film_1-4_portrait.mp4' : media === 'mobile' ? 'film_1-4_mobile.mp4' : 'film_1-4.mp4', { signal });
           if (!response.ok) throw new Error('Film download failed');
           const total = Number(response.headers.get('Content-Length'));
           let blob;
@@ -421,15 +450,15 @@
         if (reduced.matches) { useStatic(); return; }
         measure();
         try {
-          const response = await fetch('film_1-3_segments.json');
+          const response = await fetch('film_1-4_segments.json');
           if (response.ok) {
             const data = await response.json();
-            if (Array.isArray(data.stops) && data.stops.length === 3 &&
+            if (Array.isArray(data.stops) && data.stops.length === copies.length &&
                 data.stops.every((n, i) => Number.isFinite(n) && n > (i ? data.stops[i - 1] : 0))) {
               stops = data.stops;
             }
           }
-        } catch { /* The fallback matches Revision 3 of the film. */ }
+        } catch { /* The per-stop fallback matches Revision 8 of the film. */ }
         if (mode === 'static' || reduced.matches) return;
         useMotion();
       }
