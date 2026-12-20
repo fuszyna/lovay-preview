@@ -50,7 +50,7 @@
     p { margin: 24px 0 0; font-size: 18px; line-height: 1.5; }
     .chapter { position: fixed; z-index: 8; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); border: 1px solid #f5ede02b; border-radius: 30px; padding: 9px 16px; background: #031c26a6; color: var(--cream); font-size: 12px; white-space: nowrap; pointer-events: none; }
     .hint { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); font-size: 10px; letter-spacing: .16em; opacity: 0; pointer-events: none; }
-    .continuation { position: relative; min-height: 70vh; background: #FBFAF6; color: #2b2b29; padding: 110px 7vw; color-scheme: light; }
+    .continuation { position: relative; min-height: 100vh; background: #06100E; color: var(--cream); padding: 110px 7vw; text-align: center; }
     @media (max-width: 767px) {
       .topbar { padding: 20px; }
       nav { gap: 10px; font-size: 13px; }
@@ -86,6 +86,38 @@
       html.static .copy { justify-content: flex-end; padding: 60vh 20px 100px; padding-top: 60lvh; }
       html.static .copy::before { background: linear-gradient(0deg, #011315ed, #01131599 40%, transparent 80%); }
     }
+
+    .closing-logo { opacity: 0; }
+    .system-dim, .end-fade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+    .system-dim { background: rgba(4,14,12,.72); }
+    .end-fade { background: #06100E; z-index: 6; }
+    .system-block { position: absolute; inset: 100px 20px 85px; overflow: hidden; opacity: 0; visibility: hidden; }
+    .system-content { max-width: 980px; margin: auto; }
+    .system-block h2 { font-size: clamp(28px, 3.4vw, 48px); text-align: center; }
+    .system-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; line-height: 1.4; }
+    .system-table th, .system-table td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid #f5ede033; }
+    .system-table thead th { font-weight: 500; color: #e8cf98; }
+    .system-table tbody th { width: 20%; font-weight: 500; white-space: nowrap; }
+    .system-table td { width: 40%; }
+    .system-note { text-align: center; font-size: 15px; font-style: italic; margin-top: 20px; }
+    .system-closing { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; text-align: center; margin-top: 24px; }
+    .heartbeat { position: absolute; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .18s ease; transform: translate(-50%, -50%); }
+    .heartbeat::before { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff1bd99 0%, #edbc5755 22%, #d9922422 45%, transparent 70%); animation: heartbeat 1.1s infinite; animation-play-state: paused; }
+    .heartbeat.active::before { animation-play-state: running; }
+    @keyframes heartbeat { 0%, 42%, 100% { transform: scale(.75); opacity: .15; } 10% { transform: scale(1.15); opacity: 1; } 20% { transform: scale(.85); opacity: .3; } 29% { transform: scale(1); opacity: .8; } }
+    .continuation h2 { font-size: clamp(28px, 3vw, 40px); }
+    .portrait-placeholder { width: min(100%, 300px); aspect-ratio: 3 / 4; border: 1px solid var(--cream); display: grid; place-items: center; margin: 36px auto 0; font-size: 14px; }
+    @media (max-width: 767px) {
+      .system-block { inset: 90px 20px 85px; }
+      .system-table, .system-table tbody, .system-table tr, .system-table th, .system-table td { display: block; width: 100% !important; }
+      .system-table thead { display: none; }
+      .system-table tr { padding: 10px 12px; margin-bottom: 10px; border: 1px solid #f5ede033; border-radius: 8px; background: #06100e55; }
+      .system-table th, .system-table td { border: 0; padding: 3px 0; font-size: 14px; }
+      .system-table td::before { content: attr(data-label) ': '; color: #e8cf98; font-weight: 500; }
+    }
+    html.static .system-dim, html.static .heartbeat, html.static .end-fade { display: none; }
+    html.static .system-block { position: relative; inset: auto; padding: 70px 20px; background: #06100E; opacity: 1 !important; visibility: visible !important; overflow: visible; }
+    html.static .system-content { transform: none !important; }
   </style>
 </head>
 <body>
@@ -96,6 +128,8 @@
         <video class="video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
         <div class="shade"></div>
         <div class="garden-shade" aria-hidden="true"></div>
+        <div class="heartbeat" aria-hidden="true"></div>
+        <div class="system-dim" aria-hidden="true"></div>
         <div class="loader" role="status" aria-label="Loading film">
           <progress max="100" value="0" aria-label="Film download progress"></progress>
           <span class="download-status">0%</span>
@@ -149,11 +183,44 @@
             <h2 id="stop6-title">Every campaign informs the&nbsp;next.<br>Every insight shapes the&nbsp;creative.<br>Every round starts&nbsp;smarter.</h2>
           </div>
         </article>
+        <article class="system-block" aria-labelledby="system-title" aria-hidden="true">
+          <div class="system-content">
+            <h2 id="system-title">One loop. Five steps. Every round smarter.</h2>
+            <table class="system-table">
+              <thead><tr><th scope="col">Step</th><th scope="col">AI accelerates</th><th scope="col">A human decides</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">01 · Strategy</th><td data-label="AI accelerates">research, data, finding patterns</td><td data-label="A human decides">the priorities: what we aim for, and who we talk to</td></tr>
+                <tr><th scope="row">02 · Content</th><td data-label="AI accelerates">first drafts, variations, new formats</td><td data-label="A human decides">the brand voice, the edit, what is true</td></tr>
+                <tr><th scope="row">03 · Creative</th><td data-label="AI accelerates">visuals, product videos, more directions tested faster</td><td data-label="A human decides">the creative direction, taste and quality</td></tr>
+                <tr><th scope="row">04 · Ads</th><td data-label="AI accelerates">ad variants, audience tests at scale</td><td data-label="A human decides">the budget, and which messages deserve to win</td></tr>
+                <tr><th scope="row">05 · Insights</th><td data-label="AI accelerates">organising campaign data</td><td data-label="A human decides">why something worked, and what feeds the next round</td></tr>
+              </tbody>
+            </table>
+            <p class="system-note">Technology adds speed and capacity. Quality and decisions stay human.</p>
+            <p class="system-closing">Your AI tools probably don't know what happened in your last campaign. Your marketing system should.</p>
+          </div>
+        </article>
+        <article class="copy" data-movement=".8" data-stop="50.2" data-chapter="Where I come in" aria-labelledby="stop7-title">
+          <img class="stop-image" src="stop7.jpg" alt="The pearl begins its journey out of the garden.">
+          <div class="copy-content"><h2 id="stop7-title">Knowing what to automate is a skill.</h2></div>
+        </article>
+        <article class="copy" data-movement=".8" data-stop="51.5" data-chapter="Where I come in" aria-labelledby="stop8-title">
+          <img class="stop-image" src="stop8.jpg" alt="A golden pearl glows above the garden.">
+          <div class="copy-content"><h2 id="stop8-title">Knowing what not to automate is experience.</h2></div>
+        </article>
+        <article class="copy copy--ai" data-movement="3" data-stop="58.66" data-chapter="Where I come in" aria-labelledby="stop9-title">
+          <img class="stop-image" src="stop9.jpg" alt="The pearl rises into the light.">
+          <div class="copy-content"><h2 id="stop9-title">That's where I come in.</h2></div>
+        </article>
+        <div class="logo closing-logo" aria-label="lovay" aria-hidden="true"><span class="logo-text">lovay</span><span class="baseline"></span></div>
+        <div class="end-fade" aria-hidden="true"></div>
         <div class="hint" aria-hidden="true">Scroll</div>
       </div>
     </section>
     <section class="continuation" id="tovabb" aria-labelledby="continuation-title">
-      <h2 id="continuation-title">To be continued</h2>
+      <h2 id="continuation-title">The human behind lovay.</h2>
+      <div class="portrait-placeholder">portrait – coming soon</div>
+      <p>Bio and ‘Why work with me’ – coming soon.</p>
     </section>
   </main>
   <div class="chapter" aria-live="polite">Beneath the surface</div>
@@ -168,6 +235,10 @@
       const root = document.documentElement, film = $('.film'), stage = $('.stage');
       const video = $('.video'), logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
       const gardenShade = $('.garden-shade');
+      const systemBlock = $('.system-block'), systemContent = $('.system-content');
+      const systemDim = $('.system-dim'), heartbeat = $('.heartbeat');
+      const closingLogo = $('.closing-logo'), endFade = $('.end-fade');
+      let finalPearl = { desktop: { x: .699, y: .4167, diam_frac_of_width: .0307 }, portrait: { x: .5, y: .4167 } };
       const loader = $('.loader'), meter = $('progress'), status = $('.download-status');
       const copies = [...document.querySelectorAll('.copy')], pill = $('.chapter');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -179,15 +250,16 @@
         root.classList.toggle('portrait', portrait);
         const prefix = portrait ? 'pstop' : 'stop';
         $('.first-frame').hidden = false;
-        $('.first-frame').src = `${prefix}0.jpg`;
-        video.poster = `${prefix}0.jpg`;
-        copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = `${prefix}${i + 1}.jpg`; });
+        $('.first-frame').src = `${prefix}0.jpg?v=1797893260`;
+        video.poster = `${prefix}0.jpg?v=1797893260`;
+        copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = `${prefix}${i + 1}.jpg?v=1797893260`; });
       }
       updateMedia();
       const names = copies.map(copy => copy.dataset.chapter);
       // Each stop defines its incoming movement in viewport heights.
-      let timelineEnd = 0;
-      const holds = copies.map(copy => {
+      let timelineEnd = 0, systemStart = 0, systemEnd = 0;
+      const holds = copies.map((copy, i) => {
+        if (i === 6) { systemStart = timelineEnd; timelineEnd += 1.4; systemEnd = timelineEnd; }
         const start = timelineEnd + Number(copy.dataset.movement);
         timelineEnd = start + .35;
         return [start, timelineEnd];
@@ -202,29 +274,40 @@
       let viewportWidth = innerWidth;
       let controller = null, blobURL = null, generation = 0;
 
+      function framePoint(x, y) {
+        const w = stage.clientWidth, h = stage.clientHeight;
+        const ar = media === 'portrait' ? 608 / 1080 : 1920 / 1080;
+        const width = Math.max(w, h * ar), drawnHeight = width / ar;
+        return { x: (w - width) / 2 + x * width, y: (h - drawnHeight) / 2 + y * drawnHeight, width };
+      }
+      function placeLogo(element, point, closing = false) {
+        const portrait = media === 'portrait', w = stage.clientWidth;
+        element.style.fontSize = portrait ? `${Math.min(96, Math.max(44, w * .16))}px` : '';
+        if (closing && !portrait) {
+          // Source Serif's period is about .14em: match it to the filmed pearl.
+          element.style.fontSize = `${point.width * finalPearl.desktop.diam_frac_of_width / .14}px`;
+        }
+        element.style.left = '0px'; element.style.top = '0px';
+        const size = parseFloat(getComputedStyle(element).fontSize);
+        const word = element.querySelector('.logo-text');
+        const available = Math.max(0, point.x - 16);
+        element.style.fontSize = `${size * Math.min(1, available / (word.getBoundingClientRect().width + size * .14))}px`;
+        const rect = element.getBoundingClientRect(), text = word.getBoundingClientRect();
+        const baseline = element.querySelector('.baseline').getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(element).fontSize) * .14;
+        element.style.left = `${point.x - gap - (text.right - rect.left)}px`;
+        element.style.top = `${point.y - (baseline.top - rect.top)}px`;
+      }
       function positionLogo() {
         if (mode === 'static') return;
-        const w = stage.clientWidth, h = stage.clientHeight;
-        const portrait = media === 'portrait';
-        const ar = portrait ? 608 / 1080 : 1920 / 1080;
-        const drawnW = Math.max(w, h * ar), drawnH = drawnW / ar;
-        const pearlX = (w - drawnW) / 2 + (portrait ? .5 : .72) * drawnW;
-        const pearlY = (h - drawnH) / 2 + .62 * drawnH;
-        logo.style.fontSize = portrait ? `${Math.min(96, Math.max(44, w * .16))}px` : '';
-        logo.style.left = '0px'; logo.style.top = '0px';
-        if (portrait) {
-          const size = parseFloat(getComputedStyle(logo).fontSize);
-          const width = $('.logo-text').getBoundingClientRect().width;
-          const available = Math.max(0, pearlX - 16);
-          logo.style.fontSize = `${size * Math.min(1, available / (width + size * .14))}px`;
-        }
-        const rect = logo.getBoundingClientRect();
-        const text = $('.logo-text').getBoundingClientRect();
-        const baseline = $('.baseline').getBoundingClientRect();
-        const gap = parseFloat(getComputedStyle(logo).fontSize) * .14;
-        logo.style.left = `${pearlX - gap - (text.right - rect.left)}px`;
-        logo.style.top = `${pearlY - (baseline.top - rect.top)}px`;
+        placeLogo(logo, framePoint(media === 'portrait' ? .5 : .72, .62));
+        const final = finalPearl[media === 'portrait' ? 'portrait' : 'desktop'];
+        placeLogo(closingLogo, framePoint(final.x, final.y), true);
+        const beat = framePoint(media === 'portrait' ? .5 : .69, .43);
+        heartbeat.style.left = `${beat.x}px`; heartbeat.style.top = `${beat.y}px`;
+        heartbeat.style.width = heartbeat.style.height = `${beat.width * .16}px`;
       }
+      const movementStartAt = i => i === 6 ? systemEnd : i ? holds[i - 1][1] : 0;
       function measure() {
         height = Math.max(1, stage.clientHeight);
         if (mode !== 'static') film.style.setProperty('--film-height', `${(timelineEnd + 1) * height}px`);
@@ -237,8 +320,9 @@
         return t * t * (3 - 2 * t);
       }
       function timeAt(p) {
+        if (p >= systemStart && p <= systemEnd) return stops[5];
         for (let i = 0; i < holds.length; i++) {
-          const movementStart = i ? holds[i - 1][1] : 0;
+          const movementStart = movementStartAt(i);
           const previousTime = i ? stops[i - 1] : 0;
           const [start, end] = holds[i];
           if (p < start) {
@@ -251,12 +335,14 @@
       }
       function textOpacity(p, i) {
         const [start, end] = holds[i];
-        const movementStart = i ? holds[i - 1][1] : 0;
+        const movementStart = movementStartAt(i);
         const fadeIn = (start - movementStart) * .25;
         const entering = ease((p - (start - fadeIn)) / fadeIn);
-        // The last copy leaves with the stage: there is no outgoing film segment.
+        // Standard overlaps; stop 6 hands off to the table and stop 9 to the logo.
         const leaving = i < holds.length - 1
           ? 1 - ease((p - end) / ((holds[i + 1][0] - end) * .25)) : 1;
+        if (i === 5) return Math.min(entering, 1 - ease((p - systemStart) / .16));
+        if (i === copies.length - 1) return Math.min(entering, 1 - ease(((p - start) / (end - start) - .35) / .25));
         return Math.min(entering, leaving);
       }
       function onScroll() {
@@ -267,6 +353,8 @@
             return r.top <= middle && r.bottom > middle;
           });
           if (index >= 0) pill.textContent = names[index];
+          const systemRect = systemBlock.getBoundingClientRect();
+          if (systemRect.top <= middle && systemRect.bottom > middle) pill.textContent = 'The living system';
           pill.hidden = $('#tovabb').getBoundingClientRect().top < innerHeight;
           return;
         }
@@ -289,6 +377,23 @@
           strongest = Math.max(strongest, opacity);
           if (copy.classList.contains('copy--garden')) gardenOpacity = Math.max(gardenOpacity, opacity);
         });
+        const systemProgress = (progress - systemStart) / (systemEnd - systemStart);
+        const systemOpacity = ready ? Math.min(ease((systemProgress - .12) / .12), 1 - ease((systemProgress - .86) / .14)) : 0;
+        systemDim.style.opacity = String(ready ? Math.min(ease(systemProgress / .22), 1 - ease((systemProgress - .86) / .14)) : 0);
+        systemBlock.style.opacity = String(systemOpacity);
+        systemBlock.style.visibility = systemOpacity > 0 ? 'visible' : 'hidden';
+        systemBlock.setAttribute('aria-hidden', String(systemOpacity === 0));
+        // Scroll tall mobile cards through the viewport while the film stays frozen.
+        const overflow = Math.max(0, systemContent.offsetHeight - systemBlock.clientHeight);
+        systemContent.style.transform = `translateY(${Math.max(0, (systemBlock.clientHeight - systemContent.offsetHeight) / 2) - overflow * clamp((systemProgress - .25) / .57)}px)`;
+        const beating = ready && progress >= holds[7][0] && progress <= holds[7][1];
+        heartbeat.classList.toggle('active', beating);
+        heartbeat.style.opacity = beating ? '1' : '0';
+        const closingProgress = (progress - holds[8][0]) / (holds[8][1] - holds[8][0]);
+        const closingOpacity = ready ? ease((closingProgress - .6) / .3) : 0;
+        closingLogo.style.opacity = String(closingOpacity);
+        closingLogo.setAttribute('aria-hidden', String(closingOpacity === 0));
+        endFade.style.opacity = String(clamp(((scrollY - top) / height - timelineEnd) / .7));
         shade.style.opacity = String(strongest);
         gardenShade.style.opacity = String(gardenOpacity);
         hint.style.opacity = String(!automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
@@ -346,6 +451,8 @@
         root.classList.add('static');
         loader.hidden = true;
         copies.forEach(copy => copy.removeAttribute('aria-hidden'));
+        systemBlock.removeAttribute('aria-hidden');
+        heartbeat.classList.remove('active');
         onScroll();
       }
       function downloadProgress(received, total) {
@@ -371,7 +478,7 @@
         copies.forEach(copy => copy.setAttribute('aria-hidden', 'true'));
         measure();
         try {
-          const response = await fetch(media === 'portrait' ? 'film_1-4_portrait.mp4?v=1797806860' : media === 'mobile' ? 'film_1-4_mobile.mp4?v=1797806860' : 'film_1-4.mp4?v=1797806860', { signal });
+          const response = await fetch(media === 'portrait' ? 'film_1-5_portrait.mp4?v=1797808371' : media === 'mobile' ? 'film_1-5_mobile.mp4?v=1797808371' : 'film_1-5.mp4?v=1797808371', { signal });
           if (!response.ok) throw new Error('Film download failed');
           const total = Number(response.headers.get('Content-Length'));
           let blob;
@@ -462,15 +569,24 @@
         if (reduced.matches) { useStatic(); return; }
         measure();
         try {
-          const response = await fetch('film_1-4_segments.json?v=1797806860');
+          const response = await fetch('film_1-5_segments.json?v=1797808371');
           if (response.ok) {
             const data = await response.json();
+            for (const kind of ['desktop', 'portrait']) {
+              const point = data.final_pearl?.[kind];
+              if (point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+                  point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
+                finalPearl[kind] = { ...finalPearl[kind], x: point.x, y: point.y };
+                if (Number.isFinite(point.diam_frac_of_width) && point.diam_frac_of_width > 0 && point.diam_frac_of_width < 1)
+                  finalPearl[kind].diam_frac_of_width = point.diam_frac_of_width;
+              }
+            }
             if (Array.isArray(data.stops) && data.stops.length === copies.length &&
                 data.stops.every((n, i) => Number.isFinite(n) && n > (i ? data.stops[i - 1] : 0))) {
               stops = data.stops;
             }
           }
-        } catch { /* The per-stop fallback matches Revision 8 of the film. */ }
+        } catch { /* The per-stop fallback matches Revision 10 of the film. */ }
         if (mode === 'static' || reduced.matches) return;
         useMotion();
       }
