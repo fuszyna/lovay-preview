@@ -55,19 +55,28 @@ h2{font:300 60px/1 'Source Serif 4',serif;margin:6px 0 22px}
 .outro{height:60vh}
 @media(min-width:601px) and (max-width:1250px){.stage{grid-template-columns:minmax(230px, .75fr) minmax(0,1.5fr);gap:28px;padding:0 32px}h1{font-size:44px}.strip{--closed:46px}.s{flex-basis:46px}.s.on{flex-basis:calc(100% - 224px)}.txt{padding:24px}.pair{gap:20px;font-size:18px}}
 @media(max-width:600px){
- .stage{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:0;padding:8px 18px}
- h1{font-size:38px}.note{display:none}.loop{margin:10px 0 14px;font-size:12.5px}
- .strip{--closed:28px;flex-direction:column;height:auto;gap:8px}
- .s{flex:0 0 28px;height:28px;min-height:0}
- .s.on{height:min(560px,calc(100svh - 330px));flex-basis:min(560px,calc(100svh - 330px))}
- .lab{writing-mode:horizontal-tb;left:18px;bottom:auto;top:50%;transform:translateY(-50%);font-size:15px}
+ .stage{display:flex;align-items:center;padding:4px 18px}
+ h1{font-size:34px}.note{display:none}
+ .journey-heading{padding:24px 18px 18px}
+ .loop{margin:14px 0 0;font-size:12.5px}
+ .strip{--closed:40px;flex-direction:column;height:calc(100svh - 8px);gap:6px}
+ .s{flex:0 0 var(--closed);height:var(--closed);min-height:0}
+ /* Four 40px bars + four 6px gaps leave 408px for the open card at 600px. */
+ .s.on{height:calc(100% - 184px);flex-basis:calc(100% - 184px)}
+ .lab{writing-mode:horizontal-tb;left:18px;bottom:auto;top:50%;transform:translateY(-50%);font-size:13px}
  .lab b{margin:0 10px 0 0}
- .txt{padding:20px 20px 24px}h2{font-size:42px;margin-bottom:16px}
- .pair{grid-template-columns:1fr;font-size:18px;gap:16px}
- .dots{top:20px;right:20px}
- .rail{left:-6px;right:auto;top:0;bottom:0;width:1px;height:auto}
- .pearl{left:50%;top:0}
- .foot{display:block;margin-top:10px;font-size:16px;line-height:1.15;color:#eef5f1;text-align:center}
+ .picture{min-height:max(42%,190px)}
+ .txt{padding:18px}
+ .num{float:right;font-size:11.5px;line-height:36px}
+ h2{font-size:36px;margin:0 0 4px}
+ .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:17px;line-height:1.15;gap:12px}
+ .k{font-size:11.5px;letter-spacing:.03em;gap:4px;margin-bottom:4px;white-space:nowrap}
+ .k:before{flex-basis:5px;height:5px}
+ .back{min-height:40px;padding:8px 12px;margin-top:6px;font-size:12px}
+ .dots{top:18px;right:18px}
+ .rail{left:-6px;right:auto;top:0;bottom:0;width:1px;height:auto;background:#fbd7a32b}
+ .pearl{left:50%;top:0;opacity:.5;box-shadow:0 0 6px 1px #ffbd6560}
+ .foot{display:block;padding:24px 18px 0;font-size:16px;line-height:1.35;color:#eef5f1;text-align:center}
  .closing{padding:70px 22px}.closing p{font-size:30px}.closing em{margin-top:24px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.on .copy{opacity:1;transform:none}}
@@ -78,11 +87,11 @@ h2{font:300 60px/1 'Source Serif 4',serif;margin:6px 0 22px}
 <main>
 <section class="journey" aria-labelledby="loop-title">
  <div class="stage">
-  <header><h1 id="loop-title">One loop. Five steps.<br><em>Every round smarter.</em></h1><p class="note">Technology adds speed and capacity. Quality and decisions stay human.</p><p class="loop">↻ 05 feeds back into 01</p></header>
+  <header class="journey-heading"><h1 id="loop-title">One loop. Five steps.<br><em>Every round smarter.</em></h1><p class="note">Technology adds speed and capacity. Quality and decisions stay human.</p><p class="loop">↻ 05 feeds back into 01</p></header>
   <div class="track"><div class="strip" aria-label="The five marketing steps"></div><div class="rail" aria-hidden="true"><span class="pearl"></span></div></div>
-  <p class="foot">Technology adds speed and capacity.<br>Quality and decisions stay human.</p>
  </div>
 </section>
+<p class="foot">Technology adds speed and capacity.<br>Quality and decisions stay human.</p>
 <section class="closing"><p>Your AI tools probably don't know what happened in your last campaign.<em>Your marketing system should.</em></p></section>
 </main>
 <div class="outro" aria-hidden="true"></div>
@@ -98,6 +107,10 @@ h2{font:300 60px/1 'Source Serif 4',serif;margin:6px 0 22px}
  const journey=document.querySelector('.journey'), stage=document.querySelector('.stage'), strip=document.querySelector('.strip'), pearl=document.querySelector('.pearl');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), mobile=matchMedia('(max-width:600px)');
  strip.innerHTML=steps.map(([title,img,ai,human,focus='50% 50%'],i)=>`<article class="s" style="--image:url('img/${img}.jpg');--focus:${focus}"><button class="toggle" id="step-${i}" aria-label="${String(i+1).padStart(2,'0')} ${title}" aria-expanded="false" aria-controls="panel-${i}"><span class="lab"><b>${String(i+1).padStart(2,'0')}</b> ${title}</span></button><div class="panel" id="panel-${i}" role="region" aria-labelledby="step-${i}" inert><div class="picture" aria-hidden="true"></div><div class="dots" aria-hidden="true">${steps.map((_,j)=>`<i class="${i===j?'a':''}"></i>`).join('')}</div><div class="txt"><div class="copy"><div class="num">${String(i+1).padStart(2,'0')} / 05</div><h2>${title}</h2><div class="pair"><div><div class="k">AI accelerates</div><p>${ai}</p></div><div class="h"><div class="k">A human decides</div><p>${human}</p></div></div>${i===4?'<button class="back">↻ Back to 01 · Strategy</button>':''}</div></div></div></article>`).join('');
+ const heading=document.querySelector('.journey-heading');
+ function placeHeading(){if(mobile.matches)journey.before(heading);else stage.prepend(heading)}
+ placeHeading();
+ mobile.addEventListener('change',()=>{placeHeading();update();movePearl()});
  const cards=[...strip.children], buttons=cards.map(c=>c.querySelector('.toggle'));
  let active=-1, pending=false;
  function geometry(){return {start:journey.offsetTop,travel:journey.offsetHeight-stage.offsetHeight}}
