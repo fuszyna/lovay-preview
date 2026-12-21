@@ -32,6 +32,11 @@
     .garden-shade { z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 55%); opacity: 0; }
     html.portrait .garden-shade, html.static .garden-shade { display: none; }
     html:not(.portrait) .copy--garden .copy-content { text-shadow: 0 1px 18px rgba(0,0,0,.55); }
+    /* Stop 6 ("Every campaign informs the next...") sits over the busiest, most lit
+       part of the garden loop and needs a much stronger, dedicated scrim. */
+    .stop6-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+      background: radial-gradient(ellipse 70% 62% at 23% 50%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.44) 46%, transparent 78%); }
+    html.static .stop6-shade { display: none; }
     .topbar { position: absolute; z-index: 5; top: 0; right: 0; padding: 28px 5vw; text-align: right; }
     nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 14px; text-shadow: 0 1px 12px #001c1c; }
     nav span { opacity: .5; }
@@ -139,7 +144,7 @@
 
     html.static .system-dim, html.static .heartbeat, html.static .end-fade { display: none; }
     /* Task A: keep the streamed intro visible until the blob frame is decoded. */
-    .intro-video { z-index: -2; }
+    .intro-video { z-index: -2; transition: transform 1.4s ease-in-out, opacity .25s ease; }
     html.loading .intro-video { visibility: visible; }
     html.loading .first-frame, html.loading .particles { visibility: visible; }
     html.loading .loading-pearl { display: none; }
@@ -153,6 +158,7 @@
       html:not(.static) .copy { top: 24%; bottom: auto; left: 0; width: 100%; max-width: none; transform: none; padding: 0 20px; }
       .shade { background: radial-gradient(ellipse at 50% 36%, #000a, #01131566 48%, transparent 85%); }
       .garden-shade { display: none; }
+      .stop6-shade { background: radial-gradient(ellipse 88% 58% at 50% 36%, rgba(0,0,0,.74) 0%, rgba(0,0,0,.46) 48%, transparent 84%); }
       html.static .copy { justify-content: flex-start; padding: 24lvh 20px 80px; }
       html.static .copy::before { background: radial-gradient(ellipse at 50% 36%, #011315ed, #01131599 48%, transparent 90%); }
     }
@@ -287,6 +293,7 @@
         <div class="shade" aria-hidden="true"></div>
         <div class="loading-pearl" aria-hidden="true"></div>
         <div class="garden-shade" aria-hidden="true"></div>
+        <div class="stop6-shade" aria-hidden="true"></div>
         <div class="heartbeat" aria-hidden="true"></div>
         <div class="system-dim" aria-hidden="true"></div>
         <div class="loader" role="status" aria-label="Loading film">
@@ -388,6 +395,7 @@
       const intro = $('.intro-video');
       const video = $('.video'), logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
       const gardenShade = $('.garden-shade');
+      const stop6Shade = $('.stop6-shade');
       const systemBlock = $('.system-block');
       const systemDim = $('.system-dim'), heartbeat = $('.heartbeat');
       const closingLogo = $('.closing-logo'), endFade = $('.end-fade');
@@ -681,7 +689,13 @@
         // Standard overlaps; stop 6 hands off to the loop and stop 9 to the logo.
         const leaving = i < holds.length - 1
           ? 1 - ease((p - end) / ((holds[i + 1][0] - end) * .25)) : 1;
-        if (i === 5) return Math.min(entering, 1 - ease((p - systemStart) / .16));
+        if (i === 5) {
+          // Stop 6 ("Every campaign informs the next...") sits over the busiest part
+          // of the garden: only fade the text in once the scroll has settled on the
+          // plateau (not during the approach), so it never overlaps the movement.
+          const settled = ease((p - start) / ((end - start) * .45));
+          return Math.min(settled, 1 - ease((p - systemStart) / .16));
+        }
         if (i === copies.length - 1) return Math.min(entering, 1 - ease(((p - start) / (end - start) - .35) / .25));
         return Math.min(entering, leaving);
       }
@@ -710,7 +724,7 @@
         const time = automatic ? intro.currentTime : video.currentTime;
         setPlateau((automatic && introStopped) || (ready && !automatic && (holds.some(([start, end]) => progress >= start && progress <= end) || (progress >= systemStart && progress <= systemEnd))));
         logo.style.opacity = String(1 - clamp((time - 1.6) / 1));
-        let strongest = 0, gardenOpacity = 0;
+        let strongest = 0, gardenOpacity = 0, stop6Opacity = 0;
         copies.forEach((copy, i) => {
           const opacity = ready ? textOpacity(progress, i) : 0;
           copy.style.opacity = String(opacity);
@@ -718,6 +732,7 @@
           copy.setAttribute('aria-hidden', String(opacity === 0));
           strongest = Math.max(strongest, opacity);
           if (copy.classList.contains('copy--garden')) gardenOpacity = Math.max(gardenOpacity, opacity);
+          if (i === 5) stop6Opacity = opacity;
         });
         const local = progress - systemStart;
         const systemOpacity = ready ? Math.min(ease(local / .3), 1 - ease((local - 7) / .3)) : 0;
@@ -737,6 +752,7 @@
         endFade.style.opacity = String(clamp(((scrollY - top) / height - timelineEnd) / .7));
         shade.style.opacity = String(strongest);
         gardenShade.style.opacity = String(gardenOpacity);
+        stop6Shade.style.opacity = String(stop6Opacity);
         hint.style.opacity = String(introFinished && !hintDismissed && !automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
         let chapter = 0;
         for (let i = 1; i < stops.length; i++) {
@@ -871,8 +887,31 @@
         if (Math.abs(video.currentTime - current) > .001) video.currentTime = current;
         else completeHandoff();
       }
+      // The blob video must never be shown mid-seek or sitting at t=0 (that was the
+      // cause of the flash to a different frame at handoff): wait for the seek to
+      // land AND for the browser to actually paint that frame before revealing it.
+      // requestVideoFrameCallback guarantees a decoded+painted frame; two rAFs are
+      // the standard fallback proxy for "the next paint has happened".
+      function onFramePainted(callback) {
+        let done = false;
+        const finish = () => { if (done) return; done = true; callback(); };
+        if (typeof video.requestVideoFrameCallback === 'function') {
+          video.requestVideoFrameCallback(finish);
+          // Safety net: a paused/backgrounded video can fail to ever fire
+          // requestVideoFrameCallback in some engines/contexts – never let the
+          // handoff hang forever waiting for a paint confirmation that never comes.
+          setTimeout(finish, 180);
+        } else {
+          requestAnimationFrame(() => requestAnimationFrame(finish));
+        }
+      }
       function completeHandoff() {
         if (!handoffPending || video.seeking || video.readyState < 2) return;
+        const token = generation;
+        onFramePainted(() => { if (token === generation) finalizeHandoff(); });
+      }
+      function finalizeHandoff() {
+        if (!handoffPending) return;
         handoffPending = false;
         if (automatic) {
           progress = introEnd; target = current = stops[0];
@@ -883,10 +922,25 @@
         ready = true; mode = 'scroll';
         // Both video layers share the same scale at the swap.
         video.style.transform = getComputedStyle(intro).transform;
-        intro.hidden = true; intro.pause();
+        // The sought-to frame is confirmed painted now, so it is safe to reveal it...
+        video.style.visibility = 'visible';
         root.classList.remove('loading'); loader.hidden = true;
         lockScroll(false);
         measure(); wake();
+        // ...then crossfade the intro out on top of it (instead of an instant cut),
+        // so any residual pixel mismatch between the two encodes is never visible.
+        const introWasShown = !intro.hidden;
+        const settle = () => {
+          intro.hidden = true; intro.pause();
+          intro.style.opacity = ''; video.style.visibility = '';
+        };
+        if (introWasShown) {
+          intro.style.opacity = '0';
+          intro.addEventListener('transitionend', settle, { once: true });
+          setTimeout(settle, 320);
+        } else {
+          settle();
+        }
       }
       intro.addEventListener('ended', finishIntro);
       intro.addEventListener('timeupdate', () => {
