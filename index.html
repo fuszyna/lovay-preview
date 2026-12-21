@@ -8,7 +8,7 @@
   <title>lovay — Beneath the surface</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Source+Serif+4:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Source+Serif+4:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --cream: #F5EDE0; }
     * { box-sizing: border-box; }
@@ -130,33 +130,150 @@
     .system-dim, .end-fade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
     .system-dim { background: rgba(4,14,12,.72); }
     .end-fade { background: #06100E; z-index: 6; }
-    .system-block { position: absolute; inset: 100px 20px 85px; overflow: hidden; opacity: 0; visibility: hidden; }
-    .system-content { max-width: 980px; margin: auto; }
-    .system-block h2 { font-size: clamp(28px, 3.4vw, 48px); text-align: center; }
-    .system-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; line-height: 1.4; }
-    .system-table th, .system-table td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid #f5ede033; }
-    .system-table thead th { font-weight: 500; color: #e8cf98; }
-    .system-table tbody th { width: 20%; font-weight: 500; white-space: nowrap; }
-    .system-table td { width: 40%; }
-    .system-note { text-align: center; font-size: 15px; font-style: italic; margin-top: 20px; }
-    .system-closing { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; text-align: center; margin-top: 24px; }
     .heartbeat { position: absolute; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .18s ease; transform: translate(-50%, -50%); }
     .heartbeat::before { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff1bd99 0%, #edbc5755 22%, #d9922422 45%, transparent 70%); animation: heartbeat 1.1s infinite; animation-play-state: paused; }
     .heartbeat.active::before { animation-play-state: running; }
     @keyframes heartbeat { 0%, 42%, 100% { transform: scale(.75); opacity: .15; } 10% { transform: scale(1.15); opacity: 1; } 20% { transform: scale(.85); opacity: .3; } 29% { transform: scale(1); opacity: .8; } }
     .continuation h2 { font-size: clamp(28px, 3vw, 40px); }
     .portrait-placeholder { width: min(100%, 300px); aspect-ratio: 3 / 4; border: 1px solid var(--cream); display: grid; place-items: center; margin: 36px auto 0; font-size: 14px; }
-    @media (max-width: 767px) {
-      .system-block { inset: 90px 20px 85px; }
-      .system-table, .system-table tbody, .system-table tr, .system-table th, .system-table td { display: block; width: 100% !important; }
-      .system-table thead { display: none; }
-      .system-table tr { padding: 10px 12px; margin-bottom: 10px; border: 1px solid #f5ede033; border-radius: 8px; background: #06100e55; }
-      .system-table th, .system-table td { border: 0; padding: 3px 0; font-size: 14px; }
-      .system-table td::before { content: attr(data-label) ': '; color: #e8cf98; font-weight: 500; }
-    }
+
     html.static .system-dim, html.static .heartbeat, html.static .end-fade { display: none; }
-    html.static .system-block { position: relative; inset: auto; padding: 70px 20px; background: #06100E; opacity: 1 !important; visibility: visible !important; overflow: visible; }
-    html.static .system-content { transform: none !important; }
+    /* Task A: keep the streamed intro visible until the blob frame is decoded. */
+    .intro-video { z-index: -2; }
+    html.loading .intro-video { visibility: visible; }
+    html.loading .first-frame, html.loading .particles { visibility: visible; }
+    html.loading .loading-pearl { display: none; }
+    html.portrait .chapter { display: none; }
+    html.portrait:not(.static) .copy { top: 24%; bottom: auto; padding-top: 0; }
+    html.portrait .shade { background: radial-gradient(ellipse at 50% 36%, #000a, #01131566 48%, transparent 85%); }
+    html.static.portrait .copy { justify-content: flex-start; padding: 24lvh 20px 80px; }
+    html.static.portrait .copy::before { background: radial-gradient(ellipse at 50% 36%, #011315ed, #01131599 48%, transparent 90%); }
+    @media (max-width: 800px), (orientation: portrait) {
+      .chapter { display: none; }
+      html:not(.static) .copy { top: 24%; bottom: auto; left: 0; width: 100%; max-width: none; transform: none; padding: 0 20px; }
+      .shade { background: radial-gradient(ellipse at 50% 36%, #000a, #01131566 48%, transparent 85%); }
+      .garden-shade { display: none; }
+      html.static .copy { justify-content: flex-start; padding: 24lvh 20px 80px; }
+      html.static .copy::before { background: radial-gradient(ellipse at 50% 36%, #011315ed, #01131599 48%, transparent 90%); }
+    }
+
+.loop4d *{box-sizing:border-box;margin:0}
+.loop4d{--ease:cubic-bezier(.22,.7,.25,1);--duration:650ms}
+.loop4d{background:transparent;color:#fff9eb;font-family:'Inter Tight',sans-serif}
+.loop4d button{font:inherit;cursor:pointer}
+.l4-stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:520px minmax(0,896px);justify-content:center;gap:56px;align-items:center;padding:0 72px}
+.loop4d h1{font:300 54px/1.06 'Source Serif 4',serif;letter-spacing:-.02em}
+.loop4d h1 em{color:#fbd7a3}
+.l4-loop{margin-top:34px;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:#f6d69d}
+.l4-track{position:relative;min-width:0;width:100%;max-width:896px;justify-self:end}
+.l4-strip{--closed:64px;display:flex;gap:10px;height:min(620px,calc(100svh - 80px))}
+.l4-s{position:relative;flex:0 0 64px;min-width:0;border-radius:14px;overflow:hidden;background-image:var(--image);background-size:cover;background-position:center;border:1px solid transparent;transition:flex-basis var(--duration) var(--ease),height var(--duration) var(--ease)}
+.l4-s:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#001416ee,#00141655 55%,#00141633);pointer-events:none}
+.l4-s.l4-on{flex-basis:calc(100% - 296px);max-width:600px;box-shadow:0 0 0 1px #fbd7a355,0 20px 60px #0008}
+.l4-s.l4-on:after{background:linear-gradient(0deg,#001416 0%,#001416 30%,transparent 52%)}
+.l4-toggle{position:absolute;inset:0;z-index:3;background:transparent;border:0;color:#fff;text-align:left;border-radius:14px}
+.l4-toggle:focus-visible{outline:2px solid #fbd7a3;outline-offset:-4px}
+.l4-lab{position:absolute;bottom:22px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:14px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.l4-lab b{color:#f6d69d;font-weight:500;margin-bottom:10px;display:inline-block}
+.l4-on .l4-lab{opacity:0}
+.l4-tag-round2{position:absolute;top:14px;left:50%;transform:translateX(-50%) scale(.85);background:#fbd7a3;color:#082925;font:500 10px/1 'Inter Tight',sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity 350ms ease,transform 350ms ease;pointer-events:none}
+.l4-track.l4-looping .l4-tag-round2{opacity:1;transform:translateX(-50%) scale(1)}
+.l4-panel{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none}
+.l4-on .l4-panel{visibility:visible;opacity:1}
+.l4-picture{flex:1 1 0;min-height:0;background-image:var(--image);background-size:cover;background-position:var(--focus,50% 50%);opacity:0;transform:scale(1.04)}
+.l4-on .l4-picture{animation:picturein 600ms var(--ease) 250ms both}
+@keyframes picturein{from{opacity:0;transform:scale(1.04)}to{opacity:.85;transform:scale(1)}}
+.l4-txt{position:relative;flex:0 0 auto;padding:30px 40px 34px;background:linear-gradient(110deg,#fff8eb,#fff3e0 60%,#fbe0cf);color:#082925}
+.l4-copy{opacity:0;transform:translateY(8px)}
+.l4-on .l4-copy{animation:appear 530ms var(--ease) both}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.l4-num{font-size:13px;font-weight:500;letter-spacing:.16em;color:#845021}
+.loop4d h2{font:300 60px/1 'Source Serif 4',serif;margin:6px 0 22px}
+.l4-pair{display:flex;flex-direction:column;gap:16px}
+.l4-k{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;color:#205854}
+.l4-k:before{content:'';flex:0 0 7px;height:7px;border-radius:50%;background:#3c897e}
+.l4-h .l4-k{color:#82421a}.l4-h .l4-k:before{background:#ca753c}
+.l4-human-text{font:300 26px/1.2 'Source Serif 4',serif;color:#082925;margin:0}
+.l4-ai .l4-k{opacity:.6}
+.l4-ai-text{font:400 15px/1.45 'Inter Tight',sans-serif;color:#082925;opacity:.7;margin:0}
+.l4-loop-line{margin-top:0;max-height:0;opacity:0;overflow:hidden;font:italic 400 22px/1.35 'Source Serif 4',serif;color:#8a4a12;transition:opacity 400ms ease,max-height 400ms ease,margin-top 400ms ease}
+.l4-track.l4-looping .l4-loop-line{opacity:1;max-height:90px;margin-top:14px;border-top:1px solid #c98a3c66;padding-top:12px}
+.l4-dots{position:absolute;top:30px;right:34px;display:flex;gap:7px}
+.l4-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40}.l4-dots i.l4-a{background:#fbd7a3;box-shadow:0 0 10px #ffbd65}
+.l4-back{position:relative;z-index:4;pointer-events:auto;background:transparent;border:1px solid #845021;border-radius:999px;color:#845021;font:500 14px/1.2 'Inter Tight',sans-serif;min-height:40px;padding:10px 16px;margin-top:16px}
+.l4-back:focus-visible{outline:2px solid #845021;outline-offset:3px}
+.l4-rail{position:absolute;left:0;right:0;bottom:-15px;height:1px;background:#fbd7a366}
+.l4-trail{position:absolute;top:50%;height:2px;border-radius:2px;transform:translateY(-50%);background:linear-gradient(90deg,#ffbd6500,#ffbd65cc 55%,#fff9db);opacity:0;transition:opacity 900ms ease;pointer-events:none}
+.l4-trail.l4-show{opacity:.9}
+.l4-pearl{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff9db;box-shadow:0 0 12px 4px #ffbd65;top:50%;left:0;transform:translate(-50%,-50%);transition:left var(--duration) var(--ease),top var(--duration) var(--ease)}
+.l4-pearl.l4-loop-travel{transition:left 1.4s cubic-bezier(.45,.05,.55,.95),top 1.4s cubic-bezier(.45,.05,.55,.95)}
+@keyframes heartbeat-glow{0%,100%{box-shadow:0 0 0 1px #fbd7a355,0 20px 60px #0008;border-color:transparent}30%,70%{box-shadow:0 0 0 2px #fbd7a3,0 0 34px 12px #ffbd6599;border-color:#fbd7a3}}
+.l4-s.l4-pulse-heartbeat{animation:heartbeat-glow 1.1s ease-in-out 2}
+.l4-closing{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:100px 72px;text-align:center}
+.l4-closing p{max-width:1120px;font:300 56px/1.2 'Source Serif 4',serif;letter-spacing:-.02em}
+.l4-closing em{display:block;color:#fbd7a3;margin-top:24px}
+.l4-tech-line{padding:18vh 24px;text-align:center;opacity:0;transform:translateY(12px);transition:opacity 700ms ease,transform 700ms ease}
+.l4-tech-line.l4-visible{opacity:1;transform:translateY(0)}
+.l4-tech-line p{font:300 46px/1.3 'Source Serif 4',serif;letter-spacing:-.01em;margin:0 auto;max-width:900px}
+.l4-tech-line p.l4-em{font-style:italic;color:#fbd7a3;margin-top:10px}
+@media(min-width:601px) and (max-width:1250px){.l4-stage{grid-template-columns:minmax(230px, .75fr) minmax(0,1.5fr);gap:28px;padding:0 32px}.loop4d h1{font-size:44px}.l4-strip{--closed:46px}.l4-s{flex-basis:46px}.l4-s.l4-on{flex-basis:calc(100% - 224px)}.l4-txt{padding:24px}}
+@media(max-width:600px){
+ .l4-stage{display:flex;align-items:center;padding:92px 18px 4px}
+ .loop4d h1{font-size:34px}
+ .l4-journey-heading{padding:24px 18px 18px}
+ .l4-loop{margin:14px 0 0;font-size:12.5px}
+ .l4-strip{--closed:40px;flex-direction:column;height:calc(100svh - 100px);gap:6px}
+ .l4-s{flex:0 0 var(--closed);height:var(--closed);min-height:0}
+ /* Four 40px bars + four 6px gaps leave 408px for the open card at 600px. */
+ .l4-s.l4-on{height:calc(100% - 184px);flex-basis:calc(100% - 184px)}
+ .l4-lab{writing-mode:horizontal-tb;left:18px;bottom:auto;top:50%;transform:translateY(-50%);font-size:13px}
+ .l4-lab b{margin:0 10px 0 0}
+ .l4-tag-round2{top:50%;left:auto;right:12px;transform:translateY(-50%) scale(.85)}
+ .l4-track.l4-looping .l4-tag-round2{transform:translateY(-50%) scale(1)}
+ .l4-picture{min-height:max(40%,170px)}
+ .l4-track.l4-looping .l4-s.l4-on .l4-picture{min-height:120px}
+ .l4-track.l4-looping .l4-s.l4-on .l4-ai{display:none}
+ .l4-txt{padding:14px 18px 12px}
+ .l4-num{float:right;font-size:11.5px;line-height:36px}
+ .loop4d h2{font-size:36px;margin:0 0 4px}
+ .l4-pair{gap:6px}
+ .l4-human-text{font-size:22px}
+ .l4-k{font-size:11.5px;letter-spacing:.03em;gap:4px;margin-bottom:4px;white-space:nowrap}
+ .l4-k:before{flex-basis:5px;height:5px}
+ .l4-ai-text{font-size:14px}
+ .l4-loop-line{font-size:18px}
+ .l4-track.l4-looping .l4-loop-line{max-height:54px;font-size:16px}
+ .l4-back{min-height:40px;padding:8px 12px;margin-top:4px;font-size:12px}
+ .l4-track.l4-looping .l4-back{min-height:36px}
+ .l4-dots{top:18px;right:18px}
+ .l4-rail{left:-6px;right:auto;top:0;bottom:0;width:1px;height:auto;background:#fbd7a32b}
+ .l4-trail{left:50%;top:0;width:2px;height:auto;transform:translateX(-50%);background:linear-gradient(180deg,#ffbd6500,#ffbd65cc 55%,#fff9db)}
+ .l4-pearl{left:50%;top:0;opacity:.5;box-shadow:0 0 6px 1px #ffbd6560}
+ .l4-closing{padding:70px 22px}.l4-closing p{font-size:30px}.l4-closing em{margin-top:24px}
+ .l4-tech-line{padding:12vh 20px}
+ .l4-tech-line p{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){.loop4d *,.loop4d *:before,.loop4d *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.l4-on .l4-copy{opacity:1;transform:none}.l4-on .l4-picture{opacity:.85;transform:none}}
+
+    /* The prototype lives above the film; its classes never style film copy. */
+    .system-block { position:absolute; inset:0; opacity:0; visibility:hidden; pointer-events:none; }
+    .system-block:not([inert]) { pointer-events:auto; }
+    .loop4d { color:#fff9eb; }
+    .loop4d h1, .loop4d h2 { text-wrap:initial; }
+    .loop4d h2 { letter-spacing:normal; }
+    .system-block .l4-stage { position:absolute; inset:0; height:100%; background:rgba(0,20,22,.18); }
+    .system-block .l4-tech-line, .system-block .l4-closing { position:absolute; inset:0; min-height:0; display:flex; flex-direction:column; justify-content:center; opacity:0; visibility:hidden; }
+    .system-block .l4-closing p { margin:0; }
+    html.static .system-block { position:relative; height:auto; opacity:1!important; visibility:visible!important; background:linear-gradient(#041e1bd9,#041e1bd9),url('stop6.jpg') center/cover; }
+    html.static.portrait .system-block { background-image:linear-gradient(#041e1bd9,#041e1bd9),url('pstop6.jpg'); }
+    html.static .system-block .l4-stage, html.static .system-block .l4-tech-line, html.static .system-block .l4-closing { position:relative; min-height:100svh; opacity:1!important; visibility:visible!important; transform:none!important; }
+    html.static .system-block .l4-journey-heading { opacity:1!important; visibility:visible!important; }
+    @media(max-width:600px) {
+      .system-block .l4-journey-heading { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:24px 18px; }
+      html.static .system-block .l4-stage { flex-direction:column; }
+      html.static .system-block .l4-journey-heading { position:relative; }
+    }
+
   </style>
 </head>
 <body>
@@ -165,6 +282,7 @@
       <div class="stage">
         <img class="first-frame" src="stop0.jpg" alt="">
         <video class="video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
+        <video class="video intro-video" autoplay muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture hidden></video>
         <canvas class="particles" aria-hidden="true"></canvas>
         <div class="shade" aria-hidden="true"></div>
         <div class="loading-pearl" aria-hidden="true"></div>
@@ -224,23 +342,16 @@
             <h2 id="stop6-title">Every campaign informs the&nbsp;next.<br>Every insight shapes the&nbsp;creative.<br>Every round starts&nbsp;smarter.</h2>
           </div>
         </article>
-        <article class="system-block" aria-labelledby="system-title" aria-hidden="true">
-          <div class="system-content">
-            <h2 id="system-title">One loop. Five steps. Every round smarter.</h2>
-            <table class="system-table">
-              <thead><tr><th scope="col">Step</th><th scope="col">AI accelerates</th><th scope="col">A human decides</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">01 · Strategy</th><td data-label="AI accelerates">research, data, finding patterns</td><td data-label="A human decides">the priorities: what we aim for, and who we talk to</td></tr>
-                <tr><th scope="row">02 · Content</th><td data-label="AI accelerates">first drafts, variations, new formats</td><td data-label="A human decides">the brand voice, the edit, what is true</td></tr>
-                <tr><th scope="row">03 · Creative</th><td data-label="AI accelerates">visuals, product videos, more directions tested faster</td><td data-label="A human decides">the creative direction, taste and quality</td></tr>
-                <tr><th scope="row">04 · Ads</th><td data-label="AI accelerates">ad variants, audience tests at scale</td><td data-label="A human decides">the budget, and which messages deserve to win</td></tr>
-                <tr><th scope="row">05 · Insights</th><td data-label="AI accelerates">organising campaign data</td><td data-label="A human decides">why something worked, and what feeds the next round</td></tr>
-              </tbody>
-            </table>
-            <p class="system-note">Technology adds speed and capacity. Quality and decisions stay human.</p>
-            <p class="system-closing">Your AI tools probably don't know what happened in your last campaign. Your marketing system should.</p>
-          </div>
-        </article>
+        <article class="system-block loop4d" aria-labelledby="loop-title" aria-hidden="true" inert>
+<div class="l4-stage">
+  <header class="l4-journey-heading"><h1 id="loop-title">One loop. Five steps.<br><em>Every round smarter.</em></h1><p class="l4-loop">↻ 05 feeds back into 01</p></header>
+  <div class="l4-track"><div class="l4-strip" aria-label="The five marketing steps"></div><div class="l4-rail" aria-hidden="true"><span class="l4-trail"></span><span class="l4-pearl"></span></div></div></div>
+<section class="l4-tech-line">
+ <p>Technology adds speed and capacity.</p>
+ <p class="l4-em">Quality and decisions stay human.</p>
+</section>
+<section class="l4-closing"><p>Your AI tools probably don't know what happened in your last campaign.<em>Your marketing system should.</em></p></section>
+</article>
         <article class="copy" data-movement=".8" data-stop="50.2" data-chapter="Where I come in" aria-labelledby="stop7-title">
           <img class="stop-image" src="stop7.jpg" alt="The pearl begins its journey out of the garden.">
           <div class="copy-content"><h2 id="stop7-title">Knowing what to automate is a skill.</h2></div>
@@ -269,14 +380,15 @@
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     (() => {
       'use strict';
-      const resetScroll = () => { if (!location.hash) scrollTo(0, 0); };
+      const resetScroll = () => { if (!location.hash && !introFinished) scrollTo(0, 0); };
       addEventListener('load', resetScroll);
       addEventListener('pageshow', resetScroll);
       const $ = selector => document.querySelector(selector);
       const root = document.documentElement, film = $('.film'), stage = $('.stage');
+      const intro = $('.intro-video');
       const video = $('.video'), logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
       const gardenShade = $('.garden-shade');
-      const systemBlock = $('.system-block'), systemContent = $('.system-content');
+      const systemBlock = $('.system-block');
       const systemDim = $('.system-dim'), heartbeat = $('.heartbeat');
       const closingLogo = $('.closing-logo'), endFade = $('.end-fade');
       let finalPearl = { desktop: { x: .699, y: .4167, diam_frac_of_width: .0307 }, portrait: { x: .5, y: .4167 } };
@@ -300,7 +412,7 @@
       // Each stop defines its incoming movement in viewport heights.
       let timelineEnd = 0, systemStart = 0, systemEnd = 0;
       const holds = copies.map((copy, i) => {
-        if (i === 6) { systemStart = timelineEnd; timelineEnd += 1.4; systemEnd = timelineEnd; }
+        if (i === 6) { systemStart = timelineEnd; timelineEnd += 7.3; systemEnd = timelineEnd; }
         const start = timelineEnd + Number(copy.dataset.movement);
         timelineEnd = start + .35;
         return [start, timelineEnd];
@@ -313,8 +425,133 @@
       let current = 0, target = 0, progress = 0, height = 1, top = 0;
       let automatic = null, autoUsed = false, hintDismissed = false, introFinished = false;
       let plateau = false, zoomReset = 0;
+      let blobPrepared = false, handoffPending = false, introStopped = false;
       let viewportWidth = innerWidth;
       let controller = null, blobURL = null, generation = 0;
+
+      const loop4d = (() => {
+
+ const steps = [
+  ['Strategy','korall','Research, data, finding patterns','The priorities: what we aim for, and who we talk to'],
+  ['Content','moszat','First drafts, variations, new formats','The brand voice, the edit, what is true'],
+  ['Creative','rozsa','Visuals, product videos, more directions tested faster','The creative direction, taste and quality','50% 62%'],
+  ['Ads','halraj','Ad variants, audience tests at scale','The budget, and which messages deserve to win','50% 32%'],
+  ['Insights','gyongy','Organising campaign data','Why something worked, and what feeds the next round','50% 50%']
+ ];
+ const totalSegments = steps.length + 1;
+ const stage=systemBlock.querySelector('.l4-stage'), strip=systemBlock.querySelector('.l4-strip'), track=systemBlock.querySelector('.l4-track'), pearl=systemBlock.querySelector('.l4-pearl'), trail=systemBlock.querySelector('.l4-trail');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'), mobile=matchMedia('(max-width:600px)');
+ strip.innerHTML=steps.map(([title,img,ai,human,focus='50% 50%'],i)=>`<article class="l4-s" style="--image:url('img4d/${img}.jpg');--focus:${focus}"><button class="l4-toggle" id="step-${i}" aria-label="${String(i+1).padStart(2,'0')} ${title}" aria-expanded="false" aria-controls="panel-${i}"><span class="l4-lab"><b>${String(i+1).padStart(2,'0')}</b> ${title}</span>${i===0?'<span class="l4-tag-round2" aria-hidden="true">Round 2</span>':''}</button><div class="l4-panel" id="panel-${i}" role="region" aria-labelledby="step-${i}" inert><div class="l4-picture" aria-hidden="true"></div><div class="l4-dots" aria-hidden="true">${steps.map((_,j)=>`<i class="${i===j?'l4-a':''}"></i>`).join('')}</div><div class="l4-txt"><div class="l4-copy"><div class="l4-num">${String(i+1).padStart(2,'0')} / 05</div><h2>${title}</h2><div class="l4-pair"><div class="l4-h"><div class="l4-k">A human decides</div><p class="l4-human-text">${human}</p></div><div class="l4-ai"><div class="l4-k">AI accelerates</div><p class="l4-ai-text">${ai}</p></div></div>${i===4?'<button class="l4-back">↻ Back to 01 · Strategy</button><p class="l4-loop-line" aria-hidden="true">This insight now shapes the next strategy.</p>':''}</div></div></div></article>`).join('');
+ const heading=systemBlock.querySelector('.l4-journey-heading');
+ const cards=[...strip.children], buttons=cards.map(c=>c.querySelector('.l4-toggle'));
+ let active=-1, loopActive=false, pulsing=false, pulseTimer=null;
+ function geometry(){return {start:top+(systemStart+.6)*height,travel:4.2*height}}
+ function axisProp(){return mobile.matches?'top':'left'}
+ function pearlCenter(index){
+  const vertical=mobile.matches, size=vertical?strip.offsetHeight:strip.offsetWidth;
+  const gap=parseFloat(getComputedStyle(strip).gap), collapsed=parseFloat(getComputedStyle(strip).getPropertyValue('--closed'));
+  const opened=size-4*(collapsed+gap);
+  return index*(collapsed+gap)+opened/2;
+ }
+ function positionPearl(index){
+  const vertical=mobile.matches, center=pearlCenter(index);
+  pearl.style.left=vertical?'50%':`${center}px`;
+  pearl.style.top=vertical?`${center}px`:'50%';
+  return center;
+ }
+ function movePearl(){positionPearl(loopActive?0:active)}
+ function currentPearlPos(){const value=parseFloat(pearl.style[axisProp()]);return Number.isFinite(value)?value:0}
+ function showTrail(from,to){
+  const prop=axisProp(), sizeProp=mobile.matches?'height':'width';
+  const a=Math.min(from,to), b=Math.max(from,to);
+  trail.style[prop]=`${a}px`;trail.style[sizeProp]=`${b-a}px`;
+  trail.classList.add('l4-show');
+ }
+ function hideTrail(){trail.classList.remove('l4-show')}
+ function heartbeat(){
+  const card=cards[0];
+  card.classList.remove('l4-pulse-heartbeat');void card.offsetWidth;
+  card.classList.add('l4-pulse-heartbeat');
+ }
+ function playPulse(){
+  if(pulsing)return;pulsing=true;
+  const from=currentPearlPos();
+  pearl.classList.add('l4-loop-travel');
+  const to=positionPearl(0);
+  showTrail(from,to);
+  clearTimeout(pulseTimer);
+  pulseTimer=setTimeout(()=>{pearl.classList.remove('l4-loop-travel');heartbeat();hideTrail();pulsing=false},1400);
+ }
+ function setLoop(isActive){
+  if(isActive===loopActive)return;
+  loopActive=isActive;
+  track.classList.toggle('l4-looping',loopActive);
+  systemBlock.querySelector('.l4-loop-line').setAttribute('aria-hidden',String(!loopActive));
+  if(loopActive)playPulse();else {
+   clearTimeout(pulseTimer);pulsing=false;hideTrail();
+   pearl.classList.remove('l4-loop-travel');cards[0].classList.remove('l4-pulse-heartbeat');
+   movePearl();
+  }
+ }
+ function activate(index){
+  if(index===active)return;
+  const focused=document.activeElement;
+  if(focused?.classList.contains('l4-back'))buttons[index].focus({preventScroll:true});
+  active=index;
+  cards.forEach((card,i)=>{card.classList.toggle('l4-on',i===active);buttons[i].setAttribute('aria-expanded',String(i===active));card.querySelector('.l4-panel').inert=i!==active});
+  if(!loopActive)movePearl();
+ }
+ function update(segment){
+  activate(Math.min(4,segment));
+  setLoop(segment===totalSegments-1);
+ }
+ function go(index,instant=false){
+  if(mode==='static'){update(index);return;}
+  const {start,travel}=geometry();
+  window.scrollTo({top:start+travel*(index+.5)/totalSegments,behavior:instant||reduced.matches?'instant':'smooth'});
+ }
+ buttons.forEach((button,i)=>{
+  button.addEventListener('click',()=>go(i));
+  button.addEventListener('keydown',event=>{
+   const direction={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[event.key];
+   if(!direction)return;event.preventDefault();const next=Math.max(0,Math.min(4,i+direction));buttons[next].focus({preventScroll:true});go(next);
+  });
+ });
+ systemBlock.querySelector('.l4-back').addEventListener('click',()=>{
+  buttons[0].focus({preventScroll:true});
+  playPulse();
+  go(0);
+ });
+
+ const techLine=systemBlock.querySelector('.l4-tech-line');
+ const closing=systemBlock.querySelector('.l4-closing');
+ function visible(element,opacity,shift=0){
+  element.style.opacity=String(opacity);
+  element.style.visibility=opacity>0?'visible':'hidden';
+  element.style.transform=`translateY(${shift}px)`;
+  element.inert=opacity===0;
+  element.setAttribute('aria-hidden',String(opacity===0));
+ }
+ mobile.addEventListener('change',()=>movePearl());
+ window.addEventListener('resize',()=>movePearl());
+ return {
+  paint(local,shown){
+   if(!shown){setLoop(false);clearTimeout(pulseTimer);pulsing=false;hideTrail();pearl.classList.remove('l4-loop-travel');cards[0].classList.remove('l4-pulse-heartbeat');}
+   else update(Math.min(5,Math.max(0,Math.floor((local-.6)/.7))));
+   const stripOpacity=Math.min(ease(local/.3),1-ease((local-4.8)/.3));
+   visible(stage,stripOpacity,24*(1-stripOpacity));
+   visible(heading,mobile.matches?1-ease((local-.3)/.3):1);
+   visible(track,mobile.matches?ease((local-.3)/.3):1);
+   visible(techLine,Math.min(ease((local-5.1)/.2),1-ease((local-5.9)/.2)),12*(1-ease((local-5.1)/.2)));
+   visible(closing,Math.min(ease((local-6.1)/.2),1-ease((local-7)/.3)),12*(1-ease((local-6.1)/.2)));
+  },
+  staticMode(){
+   [stage,heading,track,techLine,closing].forEach(el=>visible(el,1));
+   update(0);
+  }
+ };
+
+      })();
 
       const pearl = $('.loading-pearl'), canvas = $('.particles'), ctx = canvas.getContext('2d');
       const particles = Array.from({ length: 40 }, () => ({
@@ -353,11 +590,14 @@
         stage.classList.toggle('on-plateau', active);
         cancelAnimationFrame(zoomReset);
         if (active && !reduced.matches) {
-          video.style.transform = '';
-          video.classList.add('breathing');
+          for (const layer of [video, intro]) {
+            layer.style.transform = '';
+            layer.classList.add('breathing');
+          }
         } else {
           // Capture the animated scale before removing the animation, then ease home.
           const transform = getComputedStyle(video).transform;
+          intro.classList.remove('breathing');
           video.classList.remove('breathing');
           video.style.transform = transform;
           void video.offsetWidth;
@@ -438,7 +678,7 @@
         const movementStart = movementStartAt(i);
         const fadeIn = (start - movementStart) * .25;
         const entering = ease((p - (start - fadeIn)) / fadeIn);
-        // Standard overlaps; stop 6 hands off to the table and stop 9 to the logo.
+        // Standard overlaps; stop 6 hands off to the loop and stop 9 to the logo.
         const leaving = i < holds.length - 1
           ? 1 - ease((p - end) / ((holds[i + 1][0] - end) * .25)) : 1;
         if (i === 5) return Math.min(entering, 1 - ease((p - systemStart) / .16));
@@ -467,8 +707,8 @@
         lockScroll(false);
       }
       function paint() {
-        const time = video.currentTime;
-        setPlateau(ready && !automatic && (holds.some(([start, end]) => progress >= start && progress <= end) || (progress >= systemStart && progress <= systemEnd)));
+        const time = automatic ? intro.currentTime : video.currentTime;
+        setPlateau((automatic && introStopped) || (ready && !automatic && (holds.some(([start, end]) => progress >= start && progress <= end) || (progress >= systemStart && progress <= systemEnd))));
         logo.style.opacity = String(1 - clamp((time - 1.6) / 1));
         let strongest = 0, gardenOpacity = 0;
         copies.forEach((copy, i) => {
@@ -479,15 +719,14 @@
           strongest = Math.max(strongest, opacity);
           if (copy.classList.contains('copy--garden')) gardenOpacity = Math.max(gardenOpacity, opacity);
         });
-        const systemProgress = (progress - systemStart) / (systemEnd - systemStart);
-        const systemOpacity = ready ? Math.min(ease((systemProgress - .12) / .12), 1 - ease((systemProgress - .86) / .14)) : 0;
-        systemDim.style.opacity = String(ready ? Math.min(ease(systemProgress / .22), 1 - ease((systemProgress - .86) / .14)) : 0);
+        const local = progress - systemStart;
+        const systemOpacity = ready ? Math.min(ease(local / .3), 1 - ease((local - 7) / .3)) : 0;
+        systemDim.style.opacity = String(systemOpacity);
         systemBlock.style.opacity = String(systemOpacity);
         systemBlock.style.visibility = systemOpacity > 0 ? 'visible' : 'hidden';
         systemBlock.setAttribute('aria-hidden', String(systemOpacity === 0));
-        // Scroll tall mobile cards through the viewport while the film stays frozen.
-        const overflow = Math.max(0, systemContent.offsetHeight - systemBlock.clientHeight);
-        systemContent.style.transform = `translateY(${Math.max(0, (systemBlock.clientHeight - systemContent.offsetHeight) / 2) - overflow * clamp((systemProgress - .25) / .57)}px)`;
+        systemBlock.inert = systemOpacity === 0;
+        loop4d.paint(local, systemOpacity > 0);
         const beating = ready && progress >= holds[7][0] && progress <= holds[7][1];
         heartbeat.classList.toggle('active', beating);
         heartbeat.style.opacity = beating ? '1' : '0';
@@ -514,29 +753,21 @@
         frame = 0;
         const dt = last ? Math.min(now - last, 64) : 16.67;
         last = now;
-        if (automatic) {
-          const p = clamp((now - automatic.start) / 9500);
-          const eased = p * p * (3 - 2 * p);
-          // Finish at the middle of the first plateau with fully visible copy.
-          scrollTo(0, top + introEnd * height * eased);
-          progress = clamp((scrollY - top) / height, 0, timelineEnd);
-          target = timeAt(progress);
-          if (p === 1) { automatic = null; introFinished = true; lockScroll(false); }
-        }
+        if (automatic && !introStopped && intro.currentTime >= stops[0]) finishIntro();
         if (ready) {
-          current += (target - current) * (1 - Math.exp(-dt / 85));
+          current += (target - current) * (1 - Math.pow(1 - .09, dt / 16.7));
           if (Math.abs(target - current) < .002) current = target;
           const seekTime = clamp(current, 0, Math.max(0, video.duration - .001));
-          if (!video.seeking && Math.abs(video.currentTime - seekTime) > epsilon) {
+          if (!video.seeking && Math.abs(video.currentTime - seekTime) >= epsilon) {
             video.currentTime = seekTime;
           }
         }
         paint();
-        if (automatic || (ready && current !== target)) wake();
+        if ((automatic && !introStopped) || (ready && (current !== target || Math.abs(video.currentTime - target) >= epsilon))) wake();
         if (!frame) last = 0;
       }
       function releaseVideo() {
-        ready = false;
+        ready = false; blobPrepared = false; handoffPending = false;
         video.pause();
         video.removeAttribute('src');
         video.load();
@@ -546,6 +777,7 @@
       function useStatic() {
         generation++;
         cancelAuto();
+        intro.pause(); intro.hidden = true; intro.removeAttribute('src'); intro.load();
         controller?.abort();
         mode = 'static';
         cancelAnimationFrame(frame); frame = 0; last = 0;
@@ -557,6 +789,8 @@
         loader.hidden = true;
         copies.forEach(copy => copy.removeAttribute('aria-hidden'));
         systemBlock.removeAttribute('aria-hidden');
+        systemBlock.inert = false;
+        loop4d.staticMode();
         heartbeat.classList.remove('active');
         onScroll();
       }
@@ -579,8 +813,19 @@
         root.classList.remove('static');
         root.classList.add('loading');
         restartParticles();
-        if (!autoUsed && !location.hash) lockScroll(true);
+        const playIntro = !introFinished && !location.hash;
         releaseVideo();
+        if (playIntro) {
+          autoUsed = true; automatic = {}; introStopped = false;
+          lockScroll(true);
+          intro.hidden = false;
+          intro.src = `intro_${media}.mp4?v=1797893260`;
+          intro.load();
+          intro.play().catch(() => { if (token === generation) useStatic(); });
+        } else {
+          automatic = null; intro.pause(); intro.hidden = true;
+        }
+        wake();
         loader.hidden = false;
         meter.value = 0; status.textContent = '0%';
         copies.forEach(copy => copy.setAttribute('aria-hidden', 'true'));
@@ -612,26 +857,52 @@
           if (token === generation && error.name !== 'AbortError') useStatic();
         }
       }
-      video.addEventListener('loadeddata', () => {
-        if (mode === 'static' || !blobURL) return;
-        ready = true; mode = 'scroll'; loader.hidden = true;
-        root.classList.remove('loading');
-        measure();
-        current = resumeTime === null ? video.currentTime : clamp(resumeTime, 0, video.duration - .001);
-        if (resumeTime !== null) video.currentTime = current;
-        resumeTime = null;
-        if (!autoUsed && !location.hash) {
-          autoUsed = true;
-          scrollTo(0, 0);
-          lockScroll(true);
-          automatic = { start: performance.now() };
+      function finishIntro() {
+        if (!automatic || introStopped) return;
+        intro.pause(); introStopped = true;
+        setPlateau(true);
+        prepareHandoff();
+        wake();
+      }
+      function prepareHandoff() {
+        if (!blobPrepared || (automatic && !introStopped) || handoffPending) return;
+        handoffPending = true;
+        current = automatic ? stops[0] : clamp(resumeTime ?? target, 0, video.duration - .001);
+        if (Math.abs(video.currentTime - current) > .001) video.currentTime = current;
+        else completeHandoff();
+      }
+      function completeHandoff() {
+        if (!handoffPending || video.seeking || video.readyState < 2) return;
+        handoffPending = false;
+        if (automatic) {
+          progress = introEnd; target = current = stops[0];
+          scrollTo(0, top + introEnd * height);
+          automatic = null; introFinished = true;
         }
+        resumeTime = null;
+        ready = true; mode = 'scroll';
+        // Both video layers share the same scale at the swap.
+        video.style.transform = getComputedStyle(intro).transform;
+        intro.hidden = true; intro.pause();
+        root.classList.remove('loading'); loader.hidden = true;
+        lockScroll(false);
+        measure(); wake();
+      }
+      intro.addEventListener('ended', finishIntro);
+      intro.addEventListener('timeupdate', () => {
+        if (intro.currentTime >= stops[0]) finishIntro();
         wake();
       });
-      video.addEventListener('seeked', wake);
+      intro.addEventListener('error', () => { if (automatic && mode !== 'static') useStatic(); });
+      video.addEventListener('loadeddata', () => {
+        if (mode === 'static' || !blobURL) return;
+        blobPrepared = true;
+        prepareHandoff();
+      });
+      video.addEventListener('seeked', () => { completeHandoff(); wake(); });
       video.addEventListener('error', () => { if (mode !== 'static') useStatic(); });
       $('.first-frame').addEventListener('error', event => { event.target.hidden = true; });
-      // Programmatic scrolling drives the intro even while user scrolling is locked.
+      // Keep wheel, touch and keyboard scrolling locked through the intro and handoff.
       for (const event of ['wheel', 'touchmove', 'keydown']) {
         addEventListener(event, blockInput, { passive: false, capture: true });
       }
@@ -650,10 +921,8 @@
         const nextMedia = selectMedia();
         const previousProgress = progress;
         const previousTime = ready ? video.currentTime : resumeTime;
-        if (automatic !== null && Math.abs(innerWidth - viewportWidth) > 50) cancelAuto();
         viewportWidth = innerWidth;
         if (nextMedia !== media) {
-          cancelAuto();
           media = nextMedia;
           updateMedia();
           if (mode !== 'static') {
@@ -677,11 +946,11 @@
       addEventListener('orientationchange', () => requestAnimationFrame(resizeMedia), { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          if (automatic) automatic.hiddenAt = performance.now();
+          if (automatic && !introStopped) intro.pause();
           cancelAnimationFrame(frame); frame = 0; last = 0;
           cancelAnimationFrame(particleFrame); particleLast = 0;
         } else {
-          if (automatic?.hiddenAt) { automatic.start += performance.now() - automatic.hiddenAt; delete automatic.hiddenAt; }
+          if (automatic && !introStopped) intro.play().catch(() => useStatic());
           wake(); restartParticles();
         }
       });
@@ -690,6 +959,7 @@
       async function init() {
         if (reduced.matches) { useStatic(); return; }
         measure();
+        useMotion();
         try {
           const response = await fetch('film_1-5_segments.json?v=1797808622');
           if (response.ok) {
@@ -710,7 +980,7 @@
           }
         } catch { /* The per-stop fallback matches Revision 10 of the film. */ }
         if (mode === 'static' || reduced.matches) return;
-        useMotion();
+        measure();
       }
       measure();
       if (!reduced.matches && !location.hash) lockScroll(true);
