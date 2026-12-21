@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
   <title>lovay — Beneath the surface</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Source+Serif+4:wght@300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Source+Serif+4:wght@300;400&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --cream: #F5EDE0; }
     * { box-sizing: border-box; }
@@ -87,6 +87,45 @@
       html.static .copy::before { background: linear-gradient(0deg, #011315ed, #01131599 40%, transparent 80%); }
     }
 
+    /* Loading is visible before fonts, posters or the video have arrived. */
+    html.scroll-locked { overflow: hidden; overscroll-behavior: none; }
+    html.scroll-locked body { overscroll-behavior: none; }
+    html.loading .video, html.loading .first-frame { visibility: hidden; }
+    .loading-pearl { position: absolute; left: 72%; top: 62%; width: 14px; height: 14px; border-radius: 50%; background: #f5ede0; transform: translate(-50%, -50%); pointer-events: none; animation: pearl-pulse 1.6s ease-in-out infinite; }
+    html:not(.loading) .loading-pearl { display: none; }
+    @keyframes pearl-pulse { 0%, 100% { opacity: .65; box-shadow: 0 0 10px 3px #e8cf9822; } 50% { opacity: .95; box-shadow: 0 0 20px 6px #e8cf9840; } }
+    .loader progress { accent-color: #e8cf98; }
+    .loader progress::-webkit-progress-value { background: #e8cf98; }
+    .loader progress::-moz-progress-bar { background: #e8cf98; }
+    .shade { background: radial-gradient(ellipse at 23% 50%, #0008 0%, #0003 48%, transparent 76%), linear-gradient(90deg, #01131540, transparent 80%); }
+    .copy h2 { font-size: clamp(35px, 4.2vw, 63px); font-weight: 400; }
+    .copy p { font-size: 21px; }
+    .copy-content, html:not(.portrait) .copy--garden .copy-content { text-shadow: 0 2px 24px rgba(0,0,0,.55); }
+    @media (min-width: 768px) {
+      .copy, html.static .copy-content { max-width: 610px; }
+      html:not(.portrait) .copy--ai, html.static:not(.portrait) .copy--ai .copy-content { max-width: 960px; }
+    }
+    @media (max-width: 767px) {
+      .shade { background: radial-gradient(ellipse at 50% 75%, #0008, transparent 80%), linear-gradient(0deg, #01131566, transparent 85%); }
+      .copy p { font-size: 20px; }
+    }
+    html.portrait .copy h2 { font-size: clamp(30px, 8.2vw, 40px); }
+    html.portrait .copy p { font-size: clamp(17.5px, 4.7vw, 19px); }
+    html.portrait .shade { background: radial-gradient(ellipse at 50% 75%, #0008, transparent 80%), linear-gradient(0deg, #01131566, transparent 85%); }
+    .hint { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); font-size: 12px; letter-spacing: .2em; transition: opacity .3s ease; }
+    .hint span { display: inline-block; animation: hint-pulse 1.6s ease-in-out infinite; }
+    @keyframes hint-pulse { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
+    .video { transition: transform 1.4s ease-in-out; }
+    .video.breathing { animation: video-breathe 8s ease-in-out infinite alternate; }
+    @keyframes video-breathe { from { transform: scale(1); } to { transform: scale(1.02); } }
+    .particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .45; transition: opacity 1.2s ease; }
+    .stage.on-plateau .particles { opacity: .8; }
+    html.loading .particles { visibility: hidden; }
+    html.static .particles { position: fixed; height: 100vh; z-index: 1; opacity: .3; }
+    @media (prefers-reduced-motion: reduce) {
+      .video.breathing, .loading-pearl, .hint span, .heartbeat::before { animation: none; }
+      .video, .particles { transition: none; }
+    }
     .closing-logo { opacity: 0; }
     .system-dim, .end-fade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
     .system-dim { background: rgba(4,14,12,.72); }
@@ -126,7 +165,9 @@
       <div class="stage">
         <img class="first-frame" src="stop0.jpg" alt="">
         <video class="video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
-        <div class="shade"></div>
+        <canvas class="particles" aria-hidden="true"></canvas>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="loading-pearl" aria-hidden="true"></div>
         <div class="garden-shade" aria-hidden="true"></div>
         <div class="heartbeat" aria-hidden="true"></div>
         <div class="system-dim" aria-hidden="true"></div>
@@ -214,7 +255,7 @@
         </article>
         <div class="logo closing-logo" aria-label="lovay" aria-hidden="true"><span class="logo-text">lovay</span><span class="baseline"></span></div>
         <div class="end-fade" aria-hidden="true"></div>
-        <div class="hint" aria-hidden="true">Scroll</div>
+        <div class="hint" aria-hidden="true">scroll <span>↓</span></div>
       </div>
     </section>
     <section class="continuation" id="tovabb" aria-labelledby="continuation-title">
@@ -270,10 +311,66 @@
       let stops = copies.map(copy => Number(copy.dataset.stop));
       let mode = 'loading', ready = false, frame = 0, last = 0;
       let current = 0, target = 0, progress = 0, height = 1, top = 0;
-      let automatic = null, autoUsed = false;
+      let automatic = null, autoUsed = false, hintDismissed = false, introFinished = false;
+      let plateau = false, zoomReset = 0;
       let viewportWidth = innerWidth;
       let controller = null, blobURL = null, generation = 0;
 
+      const pearl = $('.loading-pearl'), canvas = $('.particles'), ctx = canvas.getContext('2d');
+      const particles = Array.from({ length: 40 }, () => ({
+        x: Math.random(), y: Math.random(), radius: 1 + Math.random() * 1.5,
+        speed: .006 + Math.random() * .009, phase: Math.random() * Math.PI * 2,
+        alpha: .12 + Math.random() * .16
+      }));
+      let particleFrame = 0, particleLast = 0, particleTime = 0;
+      function drawParticles(now = 0) {
+        particleFrame = 0;
+        const dt = particleLast ? Math.min((now - particleLast) / 1000, .05) : 0;
+        particleLast = now;
+        const w = innerWidth, h = stage.clientHeight > innerHeight * 2 ? innerHeight : stage.clientHeight;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        }
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+          if (!reduced.matches) particleTime += dt;
+          for (const p of particles) {
+            if (!reduced.matches) p.y = (p.y - p.speed * dt + 1) % 1;
+            const x = p.x * w + Math.sin(particleTime * .3 + p.phase) * 12;
+            ctx.beginPath(); ctx.arc(x, p.y * h, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245,225,182,${p.alpha})`; ctx.fill();
+          }
+        }
+        if (!reduced.matches && !document.hidden) particleFrame = requestAnimationFrame(drawParticles);
+      }
+      function restartParticles() {
+        cancelAnimationFrame(particleFrame); particleLast = 0; drawParticles();
+      }
+      function setPlateau(active) {
+        if (plateau === active) return;
+        plateau = active;
+        stage.classList.toggle('on-plateau', active);
+        cancelAnimationFrame(zoomReset);
+        if (active && !reduced.matches) {
+          video.style.transform = '';
+          video.classList.add('breathing');
+        } else {
+          // Capture the animated scale before removing the animation, then ease home.
+          const transform = getComputedStyle(video).transform;
+          video.classList.remove('breathing');
+          video.style.transform = transform;
+          void video.offsetWidth;
+          zoomReset = requestAnimationFrame(() => { video.style.transform = 'scale(1)'; });
+        }
+      }
+      function lockScroll(locked) { root.classList.toggle('scroll-locked', locked); }
+      function blockInput(event) {
+        const scrollKey = event.type === 'keydown' && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key);
+        if (event.type === 'keydown' && !scrollKey) return;
+        if (root.classList.contains('scroll-locked')) { event.preventDefault(); return; }
+        if (introFinished) { hintDismissed = true; wake(); }
+      }
       function framePoint(x, y) {
         const w = stage.clientWidth, h = stage.clientHeight;
         const ar = media === 'portrait' ? 608 / 1080 : 1920 / 1080;
@@ -300,7 +397,10 @@
       }
       function positionLogo() {
         if (mode === 'static') return;
-        placeLogo(logo, framePoint(media === 'portrait' ? .5 : .72, .62));
+        const opening = framePoint(media === 'portrait' ? .5 : .72, .62);
+        placeLogo(logo, opening);
+        pearl.style.left = `${opening.x}px`; pearl.style.top = `${opening.y}px`;
+        pearl.style.width = pearl.style.height = `${parseFloat(getComputedStyle(logo).fontSize) * .14}px`;
         const final = finalPearl[media === 'portrait' ? 'portrait' : 'desktop'];
         placeLogo(closingLogo, framePoint(final.x, final.y), true);
         const beat = framePoint(media === 'portrait' ? .5 : .69, .43);
@@ -364,9 +464,11 @@
       }
       function cancelAuto() {
         if (automatic !== null) automatic = null;
+        lockScroll(false);
       }
       function paint() {
         const time = video.currentTime;
+        setPlateau(ready && !automatic && (holds.some(([start, end]) => progress >= start && progress <= end) || (progress >= systemStart && progress <= systemEnd)));
         logo.style.opacity = String(1 - clamp((time - 1.6) / 1));
         let strongest = 0, gardenOpacity = 0;
         copies.forEach((copy, i) => {
@@ -396,7 +498,7 @@
         endFade.style.opacity = String(clamp(((scrollY - top) / height - timelineEnd) / .7));
         shade.style.opacity = String(strongest);
         gardenShade.style.opacity = String(gardenOpacity);
-        hint.style.opacity = String(!automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
+        hint.style.opacity = String(introFinished && !hintDismissed && !automatic && progress >= holds[0][0] && progress <= holds[0][1] ? strongest : 0);
         let chapter = 0;
         for (let i = 1; i < stops.length; i++) {
           if (time < stops[i] - epsilon * 2) break;
@@ -419,7 +521,7 @@
           scrollTo(0, top + introEnd * height * eased);
           progress = clamp((scrollY - top) / height, 0, timelineEnd);
           target = timeAt(progress);
-          if (p === 1) automatic = null;
+          if (p === 1) { automatic = null; introFinished = true; lockScroll(false); }
         }
         if (ready) {
           current += (target - current) * (1 - Math.exp(-dt / 85));
@@ -449,6 +551,9 @@
         cancelAnimationFrame(frame); frame = 0; last = 0;
         releaseVideo();
         root.classList.add('static');
+        root.classList.remove('loading');
+        setPlateau(false);
+        restartParticles();
         loader.hidden = true;
         copies.forEach(copy => copy.removeAttribute('aria-hidden'));
         systemBlock.removeAttribute('aria-hidden');
@@ -472,6 +577,9 @@
         const signal = controller.signal;
         mode = 'loading';
         root.classList.remove('static');
+        root.classList.add('loading');
+        restartParticles();
+        if (!autoUsed && !location.hash) lockScroll(true);
         releaseVideo();
         loader.hidden = false;
         meter.value = 0; status.textContent = '0%';
@@ -507,12 +615,15 @@
       video.addEventListener('loadeddata', () => {
         if (mode === 'static' || !blobURL) return;
         ready = true; mode = 'scroll'; loader.hidden = true;
+        root.classList.remove('loading');
         measure();
         current = resumeTime === null ? video.currentTime : clamp(resumeTime, 0, video.duration - .001);
         if (resumeTime !== null) video.currentTime = current;
         resumeTime = null;
         if (!autoUsed && !location.hash) {
           autoUsed = true;
+          scrollTo(0, 0);
+          lockScroll(true);
           automatic = { start: performance.now() };
         }
         wake();
@@ -520,12 +631,17 @@
       video.addEventListener('seeked', wake);
       video.addEventListener('error', () => { if (mode !== 'static') useStatic(); });
       $('.first-frame').addEventListener('error', event => { event.target.hidden = true; });
-      // Input cancels only a running intro; programmatic scroll events do not.
-      for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-        addEventListener(event, cancelAuto, { passive: true, capture: true });
+      // Programmatic scrolling drives the intro even while user scrolling is locked.
+      for (const event of ['wheel', 'touchmove', 'keydown']) {
+        addEventListener(event, blockInput, { passive: false, capture: true });
       }
-      $('.skip').addEventListener('click', cancelAuto);
-      addEventListener('scroll', onScroll, { passive: true });
+      $('.skip').addEventListener('click', event => {
+        if (root.classList.contains('scroll-locked')) event.preventDefault();
+      });
+      addEventListener('scroll', () => {
+        if (introFinished && !automatic && Math.abs(scrollY - (top + introEnd * height)) > 2) hintDismissed = true;
+        onScroll();
+      }, { passive: true });
       function resizeMedia() {
         // Mobile Safari fires 'resize' when the URL bar collapses/expands (height-only change).
         // Only react to a real layout change (width change, i.e. rotation), so the cached
@@ -555,13 +671,19 @@
           }
         }
         measure();
+        restartParticles();
       }
       addEventListener('resize', resizeMedia, { passive: true });
       addEventListener('orientationchange', () => requestAnimationFrame(resizeMedia), { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          cancelAuto(); cancelAnimationFrame(frame); frame = 0; last = 0;
-        } else wake();
+          if (automatic) automatic.hiddenAt = performance.now();
+          cancelAnimationFrame(frame); frame = 0; last = 0;
+          cancelAnimationFrame(particleFrame); particleLast = 0;
+        } else {
+          if (automatic?.hiddenAt) { automatic.start += performance.now() - automatic.hiddenAt; delete automatic.hiddenAt; }
+          wake(); restartParticles();
+        }
       });
       reduced.addEventListener('change', () => reduced.matches ? useStatic() : useMotion());
       document.fonts.ready.then(positionLogo);
@@ -590,6 +712,9 @@
         if (mode === 'static' || reduced.matches) return;
         useMotion();
       }
+      measure();
+      if (!reduced.matches && !location.hash) lockScroll(true);
+      restartParticles();
       init();
     })();
   </script>
