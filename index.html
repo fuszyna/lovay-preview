@@ -1159,7 +1159,10 @@
           if (i === 6) stop6Opacity = opacity;
         });
         const local = progress - systemStart;
-        const systemOpacity = ready ? Math.min(ease(local / .6), 1 - ease((local - 9.6) / .6)) : 0;
+        // The dim must stay fully opaque for the whole loop (0..LOOP_SPAN) and only
+        // fade out once scroll actually leaves it, symmetric with the fade-in — not
+        // at a stale fixed offset left over from an earlier, longer loop span.
+        const systemOpacity = ready ? Math.min(ease(local / .6), 1 - ease((local - LOOP_SPAN) / .6)) : 0;
         systemDim.style.opacity = String(systemOpacity);
         systemBlock.style.opacity = String(systemOpacity);
         systemBlock.style.visibility = systemOpacity > 0 ? 'visible' : 'hidden';
