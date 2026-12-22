@@ -284,6 +284,8 @@
       html.static .copy, html.static.portrait .copy { padding-top:18lvh; }
       .shade, html.portrait .shade, html.static .copy::before, html.static.portrait .copy::before { background:linear-gradient(to bottom,#011315a6 0%,#011315eb 18%,#011315f2 var(--shade-end,52%),#01131500 var(--shade-clear,80%),#0113150d 100%); }
       .stop6-shade { display:none; }
+      /* Coordinator fix: the hard break orphaned "in –" alone on narrow screens. */
+      .stop6-br { display:none; }
       .l4-stage { display:flex; padding:100px 16px 16px; height:100svh; align-items:stretch; }
       .system-block .l4-stage { height:100svh; }
       .l4-journey-heading { position:absolute; top:25%; left:18px; right:18px; }
@@ -322,6 +324,83 @@
       html.static .system-block .l4-stage { height:100svh; }
       html.static .system-block .l4-journey-heading { display:none; }
     }
+
+    /* Task E: the Three ways to work together offer section. */
+    .offer { position: relative; overflow: hidden; background: #062523; color: #fff9eb; padding-bottom: 1px; }
+    .offer-bg { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: url('film_v6_stop9.jpg') center 70% / cover; opacity: .55; -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); pointer-events: none; }
+    html.portrait .offer-bg, html.static.portrait .offer-bg { background-image: url('film_v6_pstop9.jpg'); }
+    @media (max-width: 600px), (orientation: portrait) { .offer-bg { background-image: url('film_v6_pstop9.jpg'); } }
+    .offer-wrap { position: relative; padding: 110px 72px 130px; max-width: 1440px; margin: 0 auto; }
+    .offer-kicker { font: 500 12px/1 'Inter Tight', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #f6d69d; }
+    .offer-h1 { font: 300 58px/1.05 'Source Serif 4', serif; margin: 14px 0 10px; letter-spacing: -.01em; text-wrap: balance; }
+    .offer-sub { font: italic 300 26px/1.3 'Source Serif 4', serif; color: #fbd7a3; margin: 0; }
+    .offer-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 54px; align-items: start; }
+    .offer-card { position: relative; border-radius: 18px; background: #0b3330e6; border: 1px solid #fbd7a340; backdrop-filter: blur(6px); transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, color .3s ease; }
+    .offer-card.is-open { background: linear-gradient(160deg, #fff8eb, #fbeedd); color: #082925; border-color: transparent; box-shadow: 0 24px 60px #0007; }
+    .offer-card-head { display: block; width: 100%; appearance: none; background: none; border: 0; margin: 0; padding: 30px 30px 26px; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: inherit; }
+    .offer-card.is-open .offer-card-head { cursor: default; padding-bottom: 0; }
+    .offer-num { display: block; font: 500 12px/1 'Inter Tight', sans-serif; letter-spacing: .16em; color: #f6d69d; }
+    .offer-card.is-open .offer-num { color: #845021; }
+    .offer-card-title { display: block; font: 300 38px/1.05 'Source Serif 4', serif; margin: 10px 0 6px; }
+    .offer-pill { display: inline-block; font: 500 11px/1 'Inter Tight', sans-serif; letter-spacing: .14em; text-transform: uppercase; border: 1px solid #f6d69d88; color: #f6d69d; border-radius: 99px; padding: 5px 10px; margin-bottom: 14px; }
+    .offer-card.is-open .offer-pill { border-color: #84502188; color: #845021; }
+    .offer-head { display: block; font: 400 22px/1.25 'Source Serif 4', serif; margin: 8px 0 0; }
+    .offer-card:not(.is-open) .offer-head { margin-bottom: 0; }
+    .offer-closed { display: block; margin-top: 10px; }
+    .offer-card.is-open .offer-closed { display: none; }
+    .offer-teaser, .offer-open p { display: block; font-size: 15px; line-height: 1.5; opacity: .85; margin: 10px 0 0; }
+    .offer-teaser { margin-top: 0; }
+    .offer-explore { display: inline-block; margin-top: 14px; font: 500 14px/1 'Inter Tight', sans-serif; color: #f6d69d; border-bottom: 1px solid #f6d69d66; }
+    .offer-open { padding: 0 30px 26px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s ease, opacity .4s ease; }
+    .offer-card.is-open .offer-open { max-height: 1400px; opacity: 1; padding-top: 10px; }
+    .offer-lab { font: 500 11px/1 'Inter Tight', sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 18px 0 8px; color: #2a6b62; }
+    .offer-open ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+    .offer-open li + li { margin-top: 4px; }
+    .offer-ideal { font-size: 14px; line-height: 1.5; opacity: .85; }
+    .offer-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font: 500 15px/1 'Inter Tight', sans-serif; padding: 12px 18px; border-radius: 99px; border: 1px solid #fbd7a3aa; color: #fff9eb; background: none; cursor: pointer; }
+    .offer-card.is-open .offer-cta { background: #0b3330; color: #fff9eb; border: 0; }
+    .offer-card-head:focus-visible, .offer-cta:focus-visible { outline: 2px solid #f1d780; outline-offset: 4px; }
+    @media (max-width: 600px) {
+      .offer-wrap { padding: 96px 20px 80px; }
+      .offer-h1 { font-size: 38px; }
+      .offer-sub { font-size: 20px; }
+      .offer-cards { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+      .offer-card-head { padding: 20px 20px 18px; }
+      .offer-card.is-open .offer-card-head { padding-bottom: 0; }
+      .offer-open { padding: 0 20px 18px; }
+      .offer-card.is-open .offer-open { padding-top: 8px; }
+      .offer-card-title { font-size: 30px; }
+      .offer-head { font-size: 19px; }
+      .offer-card:not(.is-open) .offer-head { margin-bottom: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .offer-card, .offer-open { transition: none; }
+    }
+
+    /* Task E: discovery-call / pilot / project modals. */
+    .offer-modal-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(2, 18, 17, .72); backdrop-filter: blur(3px); }
+    .offer-modal-overlay[hidden] { display: none; }
+    .offer-modal { position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; border-radius: 20px; padding: 40px 40px 34px; background: linear-gradient(160deg, #fff8eb, #fbeedd); color: #082925; box-shadow: 0 30px 80px #000a; display: flex; flex-direction: column; }
+    .offer-modal-close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #08292533; background: transparent; color: #082925; font-size: 18px; line-height: 1; cursor: pointer; }
+    .offer-modal-close:focus-visible { outline: 2px solid #082925; outline-offset: 2px; }
+    .offer-modal-kicker { font: 500 11px/1 'Inter Tight', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #845021; margin: 0 0 10px; }
+    .offer-modal h3 { font: 300 32px/1.1 'Source Serif 4', serif; margin: 0 0 14px; }
+    .offer-modal-intro { font-size: 15px; line-height: 1.5; opacity: .8; margin: 0 0 22px; }
+    .offer-field { display: block; margin-bottom: 16px; }
+    .offer-field span { display: block; font: 500 12px/1 'Inter Tight', sans-serif; letter-spacing: .06em; margin-bottom: 6px; }
+    .offer-field input, .offer-field select, .offer-field textarea { width: 100%; font: 400 15px/1.4 'Inter Tight', sans-serif; padding: 11px 13px; border-radius: 10px; border: 1px solid #08292540; background: #fffdf8; color: #082925; }
+    .offer-field textarea { min-height: 84px; resize: vertical; }
+    .offer-field input:focus-visible, .offer-field select:focus-visible, .offer-field textarea:focus-visible { outline: 2px solid #845021; outline-offset: 1px; }
+    .offer-submit { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: 500 15px/1 'Inter Tight', sans-serif; padding: 13px 22px; border-radius: 99px; border: 0; background: #0b3330; color: #fff9eb; cursor: pointer; }
+    .offer-submit:focus-visible { outline: 2px solid #082925; outline-offset: 2px; }
+    #offer-modal-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .offer-thanks { text-align: center; padding: 20px 0 6px; margin: auto 0; }
+    .offer-thanks p { font-size: 17px; line-height: 1.5; }
+    @media (max-width: 600px) {
+      .offer-modal-overlay { padding: 0; align-items: stretch; }
+      .offer-modal { width: 100%; max-width: none; max-height: none; height: 100%; border-radius: 0; padding: 28px 22px 30px; }
+    }
+    html.offer-modal-open { overflow: hidden; }
   </style>
 </head>
 <body>
@@ -390,7 +469,7 @@
         <article class="copy copy--ai" data-movement="2.8" data-stop="48.66" data-chapter="The living system" aria-labelledby="stop6-title">
           <img class="stop-image" src="stop6.jpg" alt="The underwater garden lights up as a living system.">
           <div class="copy-content">
-            <h2 id="stop6-title">This is where AI comes in –<br>not as a shortcut, but as a&nbsp;system.</h2>
+            <h2 id="stop6-title">This is where AI comes&nbsp;in –<br class="stop6-br"> not as a shortcut, but as a&nbsp;system.</h2>
           </div>
         </article>
         <article class="system-block loop4d" aria-labelledby="loop-title" aria-hidden="true" inert>
@@ -411,12 +490,108 @@
         <div class="hint" aria-hidden="true">scroll <span>↓</span></div>
       </div>
     </section>
-    <section class="continuation" id="tovabb" aria-labelledby="continuation-title">
+    <section class="offer" id="tovabb" aria-labelledby="offer-title">
+      <div class="offer-bg" aria-hidden="true"></div>
+      <div class="offer-wrap">
+        <div class="offer-kicker">What I offer</div>
+        <h2 id="offer-title" class="offer-h1">Three ways to work together.</h2>
+        <p class="offer-sub">One approach. Different levels of support.</p>
+        <div class="offer-cards">
+
+          <article class="offer-card is-open" data-card="pilot" id="offer-card-1">
+            <button class="offer-card-head" aria-expanded="true" aria-controls="offer-open-1" id="offer-head-1">
+              <span class="offer-num">01</span>
+              <span class="offer-card-title" role="heading" aria-level="3">Built for You</span>
+              <span class="offer-pill">Pilot programme · Applications open</span>
+              <span class="offer-head">Your brand. Your team. Your own AI marketing system.</span>
+              <span class="offer-closed">
+                <span class="offer-teaser">A custom AI marketing system, tailored to your brand and your team.</span>
+                <span class="offer-explore" aria-hidden="true">Explore ↗</span>
+              </span>
+            </button>
+            <div class="offer-open" id="offer-open-1" role="region" aria-labelledby="offer-head-1">
+              <p>I build a custom AI marketing system around your brand, tailored to the way your team works.</p>
+              <p>It understands your brand voice, your products and your past campaigns, helping your team plan, create and improve with every round.</p>
+              <div class="offer-lab">What you get</div>
+              <ul>
+                <li>A custom brand knowledge base</li>
+                <li>Planning, content and review workflows</li>
+                <li>A learning loop built around your results</li>
+                <li>Hands-on training for your team</li>
+              </ul>
+              <div class="offer-lab">Ideal for</div>
+              <p class="offer-ideal">Brands with an in-house marketing team ready to build their own AI capabilities and run more of their marketing independently.</p>
+              <button type="button" class="offer-cta" data-open-modal="pilot">Apply for the pilot ↗</button>
+            </div>
+          </article>
+
+          <article class="offer-card" data-card="done" id="offer-card-2">
+            <button class="offer-card-head" aria-expanded="false" aria-controls="offer-open-2" id="offer-head-2">
+              <span class="offer-num">02</span>
+              <span class="offer-card-title" role="heading" aria-level="3">Done for You</span>
+              <span class="offer-head">Your marketing, in experienced hands.</span>
+              <span class="offer-closed">
+                <span class="offer-teaser">From strategy and creative direction to monthly execution – you work directly with me.</span>
+                <span class="offer-explore" aria-hidden="true">Explore ↗</span>
+              </span>
+            </button>
+            <div class="offer-open" id="offer-open-2" role="region" aria-labelledby="offer-head-2">
+              <p>I take care of your marketing, from strategy and creative direction to monthly execution and continuous optimisation.</p>
+              <p>You work directly with me, supported by the AI marketing system I've built to connect every part of the process.</p>
+              <div class="offer-lab">What you get</div>
+              <ul>
+                <li>Brand strategy and marketing priorities</li>
+                <li>Monthly content and campaign planning</li>
+                <li>Copywriting, creative production and paid social</li>
+                <li>Performance insights that shape the next round</li>
+              </ul>
+              <div class="offer-lab">Ideal for</div>
+              <p class="offer-ideal">Brands looking for a long-term marketing partner who takes ownership of the bigger picture.</p>
+              <button type="button" class="offer-cta" data-open-modal="discovery">Book a discovery call ↗</button>
+            </div>
+          </article>
+
+          <article class="offer-card" data-card="creatives" id="offer-card-3">
+            <button class="offer-card-head" aria-expanded="false" aria-controls="offer-open-3" id="offer-head-3">
+              <span class="offer-num">03</span>
+              <span class="offer-card-title" role="heading" aria-level="3">AI Creatives</span>
+              <span class="offer-head">Real products. Imagined worlds.</span>
+              <span class="offer-closed">
+                <span class="offer-teaser">Campaign visuals and videos that bring your products into unexpected worlds.</span>
+                <span class="offer-explore" aria-hidden="true">Explore ↗</span>
+              </span>
+            </button>
+            <div class="offer-open" id="offer-open-3" role="region" aria-labelledby="offer-head-3">
+              <p>AI-powered campaign visuals and videos that bring your products into unexpected worlds, with careful attention to your packaging and brand identity.</p>
+              <p>From a single key visual to a complete seasonal campaign, I shape the creative direction and oversee every detail.</p>
+              <div class="offer-lab">What you get</div>
+              <ul>
+                <li>Creative concept and art direction</li>
+                <li>AI-generated product visuals or videos</li>
+                <li>Platform-specific formats and variations</li>
+              </ul>
+              <div class="offer-lab">Ideal for</div>
+              <p class="offer-ideal">Product launches, seasonal campaigns and brands ready to explore new creative territories.</p>
+              <button type="button" class="offer-cta" data-open-modal="project">Let's talk about your project ↗</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+    <section class="continuation" aria-labelledby="continuation-title">
       <h2 id="continuation-title">The human behind lovay.</h2>
       <div class="portrait-placeholder">portrait – coming soon</div>
       <p>Bio and ‘Why work with me’ – coming soon.</p>
     </section>
   </main>
+
+  <div class="offer-modal-overlay" id="offer-modal-overlay" hidden>
+    <div class="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" id="offer-modal">
+      <button type="button" class="offer-modal-close" id="offer-modal-close" aria-label="Close">✕</button>
+      <div id="offer-modal-body"></div>
+    </div>
+  </div>
   <div class="chapter" aria-live="polite">Beneath the surface</div>
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -695,7 +870,9 @@
         element.style.fontSize = `${size * Math.min(1, available / (word.getBoundingClientRect().width + size * .14))}px`;
         const rect = element.getBoundingClientRect(), text = word.getBoundingClientRect();
         const baseline = element.querySelector('.baseline').getBoundingClientRect();
-        const gap = parseFloat(getComputedStyle(element).fontSize) * (closing ? (portrait ? .43 : .25) : .14);
+        // Coordinator fix: the portrait pearl is bigger (relative to the logo size)
+        // than .43em of breathing room allows, so the "y" was touching/overlapping it.
+        const gap = parseFloat(getComputedStyle(element).fontSize) * (closing ? (portrait ? .9 : .25) : .14);
         element.style.left = `${point.x - gap - (text.right - rect.left)}px`;
         element.style.top = `${point.y - (baseline.top - rect.top)}px`;
       }
@@ -1130,6 +1307,151 @@
       if (!reduced.matches && !location.hash) lockScroll(true);
       restartParticles();
       init();
+    })();
+
+    // Task E: the "Three ways to work together" offer section — accordion + CTA modals.
+    (() => {
+      'use strict';
+      const cards = [...document.querySelectorAll('.offer-card')];
+      if (!cards.length) return;
+
+      function selectCard(card) {
+        cards.forEach(c => {
+          const open = c === card;
+          c.classList.toggle('is-open', open);
+          c.querySelector('.offer-card-head').setAttribute('aria-expanded', String(open));
+        });
+      }
+      cards.forEach(card => {
+        card.querySelector('.offer-card-head').addEventListener('click', () => selectCard(card));
+      });
+
+      const overlay = document.getElementById('offer-modal-overlay');
+      const modal = document.getElementById('offer-modal');
+      const modalBody = document.getElementById('offer-modal-body');
+      const closeBtn = document.getElementById('offer-modal-close');
+      let lastFocused = null;
+
+      // Where the forms submit to is decided later (Formspree/Tally/e-mail); until
+      // then every submission just logs and shows the thank-you state.
+      const SUBMIT_ENDPOINT = '';
+
+      const forms = {
+        pilot: {
+          kicker: 'Apply for the pilot',
+          title: 'A short pre-qualifying questionnaire',
+          fields: [
+            { name: 'name', label: 'Name', type: 'text', required: true },
+            { name: 'email', label: 'Email', type: 'email', required: true },
+            { name: 'brand', label: 'Brand / Company', type: 'text', required: true },
+            { name: 'team_size', label: 'Team size', type: 'select', options: ['Just me', '2–5 people', '6–15 people', '16+ people'] },
+            { name: 'ai_use', label: 'How does your team use AI today?', type: 'textarea' },
+            { name: 'website', label: 'Website', type: 'text' }
+          ],
+          submitLabel: 'Submit application ↗'
+        },
+        discovery: {
+          kicker: 'Book a discovery call',
+          title: 'Book a discovery call',
+          intro: 'A free 20–30 minute online call to get to know your brand, goals and current marketing.',
+          fields: [
+            { name: 'name', label: 'Name', type: 'text', required: true },
+            { name: 'email', label: 'Email', type: 'email', required: true },
+            { name: 'brand', label: 'Brand / Company', type: 'text', required: true },
+            { name: 'website', label: 'Website or social media', type: 'text' },
+            { name: 'help', label: 'What do you need help with?', type: 'textarea' },
+            { name: 'budget', label: 'Estimated monthly marketing budget', type: 'select', options: ['<€1k', '€1–3k', '€3–10k', '€10k+', 'Not sure yet'] },
+            { name: 'start', label: 'When would you like to start?', type: 'select', options: ['ASAP', 'Within 1 month', '1–3 months', 'Just exploring'] }
+          ],
+          submitLabel: 'Request the call ↗'
+        },
+        project: {
+          kicker: "Let's talk about your project",
+          title: 'A short project brief',
+          fields: [
+            { name: 'name', label: 'Name', type: 'text', required: true },
+            { name: 'email', label: 'Email', type: 'email', required: true },
+            { name: 'brand', label: 'Brand / Company', type: 'text', required: true },
+            { name: 'product', label: 'Product', type: 'text' },
+            { name: 'idea', label: 'What do you have in mind?', type: 'textarea' },
+            { name: 'deadline', label: 'Deadline', type: 'text' },
+            { name: 'budget', label: 'Budget range', type: 'select', options: ['<€1k', '€1–3k', '€3–10k', '€10k+', 'Not sure yet'] }
+          ],
+          submitLabel: 'Send project brief ↗'
+        }
+      };
+
+      function fieldHTML(field, formId) {
+        const id = `${formId}-${field.name}`;
+        const req = field.required ? ' required' : '';
+        let control;
+        if (field.type === 'textarea') control = `<textarea id="${id}" name="${field.name}"${req}></textarea>`;
+        else if (field.type === 'select') control = `<select id="${id}" name="${field.name}"${req}><option value="" disabled selected>Choose…</option>${field.options.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`;
+        else control = `<input id="${id}" name="${field.name}" type="${field.type}"${req}>`;
+        return `<label class="offer-field" for="${id}"><span>${field.label}</span>${control}</label>`;
+      }
+
+      function bindSubmit(formEl, key, form) {
+        formEl.addEventListener('submit', event => {
+          event.preventDefault();
+          const data = Object.fromEntries(new FormData(formEl).entries());
+          data._form = key;
+          if (SUBMIT_ENDPOINT) {
+            fetch(SUBMIT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+          }
+          console.info('[offer] form submission', data);
+          modalBody.innerHTML = `
+            <div class="offer-thanks">
+              <div class="offer-modal-kicker">${form.kicker}</div>
+              <h3 id="offer-modal-title">Thank you</h3>
+              <p>Thank you – I'll get back to you within two working days.</p>
+            </div>`;
+        });
+      }
+
+      function openModal(key, trigger) {
+        const form = forms[key];
+        if (!form) return;
+        lastFocused = trigger || document.activeElement;
+        const formId = `offer-form-${key}`;
+        modalBody.innerHTML = `
+          <div class="offer-modal-kicker">${form.kicker}</div>
+          <h3 id="offer-modal-title">${form.title}</h3>
+          ${form.intro ? `<p class="offer-modal-intro">${form.intro}</p>` : ''}
+          <form id="${formId}" novalidate>
+            ${form.fields.map(f => fieldHTML(f, formId)).join('')}
+            <button type="submit" class="offer-submit">${form.submitLabel}</button>
+          </form>`;
+        bindSubmit(document.getElementById(formId), key, form);
+        overlay.hidden = false;
+        document.documentElement.classList.add('offer-modal-open');
+        requestAnimationFrame(() => { modal.querySelector('input, select, textarea')?.focus(); });
+      }
+
+      function closeModal() {
+        if (overlay.hidden) return;
+        overlay.hidden = true;
+        document.documentElement.classList.remove('offer-modal-open');
+        modalBody.innerHTML = '';
+        lastFocused?.focus({ preventScroll: true });
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach(button => {
+        button.addEventListener('click', () => openModal(button.dataset.openModal, button));
+      });
+      closeBtn.addEventListener('click', closeModal);
+      overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+      document.addEventListener('keydown', event => {
+        if (overlay.hidden) return;
+        if (event.key === 'Escape') { closeModal(); return; }
+        if (event.key !== 'Tab') return;
+        const focusable = [...modal.querySelectorAll('button, input, select, textarea, a[href]')]
+          .filter(el => !el.disabled && el.getClientRects().length);
+        if (!focusable.length) return;
+        const firstEl = focusable[0], lastEl = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === firstEl) { event.preventDefault(); lastEl.focus(); }
+        else if (!event.shiftKey && document.activeElement === lastEl) { event.preventDefault(); firstEl.focus(); }
+      });
     })();
   </script>
 </body>
