@@ -215,13 +215,6 @@
 .l4-pearl.l4-loop-travel{transition:left 1.4s cubic-bezier(.45,.05,.55,.95),top 1.4s cubic-bezier(.45,.05,.55,.95)}
 @keyframes heartbeat-glow{0%,100%{box-shadow:0 0 0 1px #fbd7a355,0 20px 60px #0008;border-color:transparent}30%,70%{box-shadow:0 0 0 2px #fbd7a3,0 0 34px 12px #ffbd6599;border-color:#fbd7a3}}
 .l4-s.l4-pulse-heartbeat{animation:heartbeat-glow 1.1s ease-in-out 2}
-.l4-closing{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:100px 72px;text-align:center}
-.l4-closing p{max-width:1120px;font:300 56px/1.2 'Source Serif 4',serif;letter-spacing:-.02em}
-.l4-closing em{display:block;color:#fbd7a3;margin-top:24px}
-.l4-tech-line{padding:18vh 24px;text-align:center;opacity:0;transform:translateY(12px);transition:opacity 700ms ease,transform 700ms ease}
-.l4-tech-line.l4-visible{opacity:1;transform:translateY(0)}
-.l4-tech-line p{font:300 46px/1.3 'Source Serif 4',serif;letter-spacing:-.01em;margin:0 auto;max-width:900px}
-.l4-tech-line p.l4-em{font-style:italic;color:#fbd7a3;margin-top:10px}
 @media(min-width:601px) and (max-width:1250px){.l4-stage{grid-template-columns:minmax(230px, .75fr) minmax(0,1.5fr);gap:28px;padding:0 32px}.loop4d h1{font-size:44px}.l4-strip{--closed:46px}.l4-s{flex-basis:46px}.l4-s.l4-on{flex-basis:calc(100% - 224px)}.l4-txt{padding:24px}}
 @media(max-width:600px){
  .l4-stage{display:flex;align-items:center;padding:92px 18px 4px}
@@ -255,9 +248,6 @@
  .l4-rail{left:-6px;right:auto;top:0;bottom:0;width:1px;height:auto;background:#fbd7a32b}
  .l4-trail{left:50%;top:0;width:2px;height:auto;transform:translateX(-50%);background:linear-gradient(180deg,#ffbd6500,#ffbd65cc 55%,#fff9db)}
  .l4-pearl{left:50%;top:0;opacity:.5;box-shadow:0 0 6px 1px #ffbd6560}
- .l4-closing{padding:70px 22px}.l4-closing p{font-size:30px}.l4-closing em{margin-top:24px}
- .l4-tech-line{padding:12vh 20px}
- .l4-tech-line p{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){.loop4d *,.loop4d *:before,.loop4d *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.l4-on .l4-copy{opacity:1;transform:none}.l4-on .l4-picture{opacity:.85;transform:none}}
 
@@ -268,11 +258,9 @@
     .loop4d h1, .loop4d h2 { text-wrap:initial; }
     .loop4d h2 { letter-spacing:normal; }
     .system-block .l4-stage { position:absolute; inset:0; height:100%; background:rgba(0,20,22,.18); }
-    .system-block .l4-tech-line, .system-block .l4-closing { position:absolute; inset:0; min-height:0; display:flex; flex-direction:column; justify-content:center; opacity:0; visibility:hidden; }
-    .system-block .l4-closing p { margin:0; }
-    html.static .system-block { position:relative; height:auto; opacity:1!important; visibility:visible!important; background:linear-gradient(#041e1bd9,#041e1bd9),url('stop6.jpg') center/cover; }
-    html.static.portrait .system-block { background-image:linear-gradient(#041e1bd9,#041e1bd9),url('pstop6.jpg'); }
-    html.static .system-block .l4-stage, html.static .system-block .l4-tech-line, html.static .system-block .l4-closing { position:relative; min-height:100svh; opacity:1!important; visibility:visible!important; transform:none!important; }
+    html.static .system-block { position:relative; height:auto; opacity:1!important; visibility:visible!important; background:linear-gradient(#041e1bd9,#041e1bd9),url('film_v6_loop.jpg') center/cover; }
+    html.static.portrait .system-block { background-image:linear-gradient(#041e1bd9,#041e1bd9),url('film_v6_ploop.jpg'); }
+    html.static .system-block .l4-stage { position:relative; min-height:100svh; opacity:1!important; visibility:visible!important; transform:none!important; }
     html.static .system-block .l4-journey-heading { opacity:1!important; visibility:visible!important; }
     @media(max-width:600px) {
       .system-block .l4-journey-heading { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:24px 18px; }
@@ -353,22 +341,17 @@
 <div class="l4-stage">
   <header class="l4-journey-heading"><h1 id="loop-title">One loop. Five steps.<br><em>Every round smarter.</em></h1><p class="l4-loop">↻ 05 feeds back into 01</p></header>
   <div class="l4-track"><div class="l4-strip" aria-label="The five marketing steps"></div><div class="l4-rail" aria-hidden="true"><span class="l4-trail"></span><span class="l4-pearl"></span></div></div></div>
-<section class="l4-tech-line">
- <p>Technology adds speed and capacity.</p>
- <p class="l4-em">Quality and decisions stay human.</p>
-</section>
-<section class="l4-closing"><p>Your AI tools probably don't know what happened in your last campaign.<em>Your marketing system should.</em></p></section>
 </article>
-        <article class="copy" data-movement=".8" data-stop="50.2" data-chapter="Where I come in" aria-labelledby="stop7-title">
-          <img class="stop-image" src="stop7.jpg" alt="The pearl begins its journey out of the garden.">
-          <div class="copy-content"><h2 id="stop7-title">Knowing what to automate is a skill.</h2></div>
+        <article class="copy" data-movement="1.6" data-stop="60.166667" data-chapter="The living system" aria-labelledby="stop7-title">
+          <img class="stop-image" src="film_v6_stop7.jpg" alt="The pearl travels along the illuminated path.">
+          <div class="copy-content"><h2 id="stop7-title">Your AI tools probably don't know what happened in your last campaign.</h2><p><em style="color:#fbd7a3">Your marketing system should.</em></p></div>
         </article>
-        <article class="copy" data-movement=".8" data-stop="51.5" data-chapter="Where I come in" aria-labelledby="stop8-title">
-          <img class="stop-image" src="stop8.jpg" alt="A golden pearl glows above the garden.">
-          <div class="copy-content"><h2 id="stop8-title">Knowing what not to automate is experience.</h2></div>
+        <article class="copy" data-movement="2" data-stop="65.166667" data-chapter="Where I come in" aria-labelledby="stop8-title">
+          <img class="stop-image" src="film_v6_stop8.jpg" alt="The pearl approaches the underwater cave.">
+          <div class="copy-content"><h2 id="stop8-title">Knowing what to automate is a skill.<br>Knowing what not to automate is experience.</h2></div>
         </article>
-        <article class="copy copy--ai" data-movement="3" data-stop="58.66" data-chapter="Where I come in" aria-labelledby="stop9-title">
-          <img class="stop-image" src="stop9.jpg" alt="The pearl rises into the light.">
+        <article class="copy copy--ai" data-movement="3" data-stop="72.766667" data-chapter="Where I come in" aria-labelledby="stop9-title">
+          <img class="stop-image" src="film_v6_stop9.jpg" alt="The golden pearl rests in the cave.">
           <div class="copy-content"><h2 id="stop9-title">That's where I come in.</h2></div>
         </article>
         <div class="logo closing-logo" aria-label="lovay" aria-hidden="true"><span class="logo-text">lovay</span><span class="baseline"></span></div>
@@ -399,7 +382,8 @@
       const systemBlock = $('.system-block');
       const systemDim = $('.system-dim'), heartbeat = $('.heartbeat');
       const closingLogo = $('.closing-logo'), endFade = $('.end-fade');
-      let finalPearl = { desktop: { x: .699, y: .4167, diam_frac_of_width: .0307 }, portrait: { x: .5, y: .4167 } };
+      let finalPearl = { desktop: { x: .6763, y: .6907, diam_frac_of_width: .0439 }, portrait: { x: .8512, y: .6931 } };
+      let loopStop = 55.666667;
       const loader = $('.loader'), meter = $('progress'), status = $('.download-status');
       const copies = [...document.querySelectorAll('.copy')], pill = $('.chapter');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -413,14 +397,16 @@
         $('.first-frame').hidden = false;
         $('.first-frame').src = `${prefix}0.jpg?v=1797893260`;
         video.poster = `${prefix}0.jpg?v=1797893260`;
-        copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = `${prefix}${i + 1}.jpg?v=1797893260`; });
+        copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = i < 6
+          ? `${prefix}${i + 1}.jpg?v=1797893260`
+          : `film_v6_${prefix}${i + 1}.jpg`; });
       }
       updateMedia();
       const names = copies.map(copy => copy.dataset.chapter);
       // Each stop defines its incoming movement in viewport heights.
       let timelineEnd = 0, systemStart = 0, systemEnd = 0;
       const holds = copies.map((copy, i) => {
-        if (i === 6) { systemStart = timelineEnd; timelineEnd += 7.3; systemEnd = timelineEnd; }
+        if (i === 6) { systemStart = timelineEnd + 2.8; timelineEnd = systemStart + 5.1; systemEnd = timelineEnd; }
         const start = timelineEnd + Number(copy.dataset.movement);
         timelineEnd = start + .35;
         return [start, timelineEnd];
@@ -531,8 +517,6 @@
   go(0);
  });
 
- const techLine=systemBlock.querySelector('.l4-tech-line');
- const closing=systemBlock.querySelector('.l4-closing');
  function visible(element,opacity,shift=0){
   element.style.opacity=String(opacity);
   element.style.visibility=opacity>0?'visible':'hidden';
@@ -550,11 +534,9 @@
    visible(stage,stripOpacity,24*(1-stripOpacity));
    visible(heading,mobile.matches?1-ease((local-.3)/.3):1);
    visible(track,mobile.matches?ease((local-.3)/.3):1);
-   visible(techLine,Math.min(ease((local-5.1)/.2),1-ease((local-5.9)/.2)),12*(1-ease((local-5.1)/.2)));
-   visible(closing,Math.min(ease((local-6.1)/.2),1-ease((local-7)/.3)),12*(1-ease((local-6.1)/.2)));
   },
   staticMode(){
-   [stage,heading,track,techLine,closing].forEach(el=>visible(el,1));
+   [stage,heading,track].forEach(el=>visible(el,1));
    update(0);
   }
  };
@@ -668,10 +650,12 @@
         return t * t * (3 - 2 * t);
       }
       function timeAt(p) {
-        if (p >= systemStart && p <= systemEnd) return stops[5];
+        if (p >= holds[5][1] && p < systemStart)
+          return stops[5] + (loopStop - stops[5]) * ease((p - holds[5][1]) / (systemStart - holds[5][1]));
+        if (p >= systemStart && p <= systemEnd) return loopStop;
         for (let i = 0; i < holds.length; i++) {
           const movementStart = movementStartAt(i);
-          const previousTime = i ? stops[i - 1] : 0;
+          const previousTime = i === 6 ? loopStop : i ? stops[i - 1] : 0;
           const [start, end] = holds[i];
           if (p < start) {
             return previousTime + (stops[i] - previousTime) *
@@ -694,7 +678,7 @@
           // of the garden: only fade the text in once the scroll has settled on the
           // plateau (not during the approach), so it never overlaps the movement.
           const settled = ease((p - start) / ((end - start) * .45));
-          return Math.min(settled, 1 - ease((p - systemStart) / .16));
+          return Math.min(settled, 1 - ease((p - (end - .1)) / .1));
         }
         if (i === copies.length - 1) return Math.min(entering, 1 - ease(((p - start) / (end - start) - .35) / .25));
         return Math.min(entering, leaving);
@@ -722,6 +706,10 @@
       }
       function paint() {
         const time = automatic ? intro.currentTime : video.currentTime;
+        // Keep the filmed dot anchored while the final plateau gently zooms.
+        const final = finalPearl[media === 'portrait' ? 'portrait' : 'desktop'];
+        const anchor = framePoint(final.x, final.y);
+        video.style.transformOrigin = progress >= holds[8][0] ? `${anchor.x}px ${anchor.y}px` : '50% 50%';
         setPlateau((automatic && introStopped) || (ready && !automatic && (holds.some(([start, end]) => progress >= start && progress <= end) || (progress >= systemStart && progress <= systemEnd))));
         logo.style.opacity = String(1 - clamp((time - 1.6) / 1));
         let strongest = 0, gardenOpacity = 0, stop6Opacity = 0;
@@ -735,14 +723,14 @@
           if (i === 5) stop6Opacity = opacity;
         });
         const local = progress - systemStart;
-        const systemOpacity = ready ? Math.min(ease(local / .3), 1 - ease((local - 7) / .3)) : 0;
+        const systemOpacity = ready ? Math.min(ease(local / .3), 1 - ease((local - 4.8) / .3)) : 0;
         systemDim.style.opacity = String(systemOpacity);
         systemBlock.style.opacity = String(systemOpacity);
         systemBlock.style.visibility = systemOpacity > 0 ? 'visible' : 'hidden';
         systemBlock.setAttribute('aria-hidden', String(systemOpacity === 0));
         systemBlock.inert = systemOpacity === 0;
         loop4d.paint(local, systemOpacity > 0);
-        const beating = ready && progress >= holds[7][0] && progress <= holds[7][1];
+        const beating = false;
         heartbeat.classList.toggle('active', beating);
         heartbeat.style.opacity = beating ? '1' : '0';
         const closingProgress = (progress - holds[8][0]) / (holds[8][1] - holds[8][0]);
@@ -847,7 +835,7 @@
         copies.forEach(copy => copy.setAttribute('aria-hidden', 'true'));
         measure();
         try {
-          const response = await fetch(media === 'portrait' ? 'film_1-5_portrait.mp4?v=1797808371' : media === 'mobile' ? 'film_1-5_mobile.mp4?v=1797808371' : 'film_1-5.mp4?v=1797808371', { signal });
+          const response = await fetch(media === 'portrait' ? 'film_v6_portrait.mp4' : media === 'mobile' ? 'film_v6_mobile.mp4' : 'film_v6.mp4', { signal });
           if (!response.ok) throw new Error('Film download failed');
           const total = Number(response.headers.get('Content-Length'));
           let blob;
@@ -1015,9 +1003,10 @@
         measure();
         useMotion();
         try {
-          const response = await fetch('film_1-5_segments.json?v=1797808622');
+          const response = await fetch('film_v6_segments.json');
           if (response.ok) {
             const data = await response.json();
+            if (Number.isFinite(data.loop_stop)) loopStop = data.loop_stop;
             for (const kind of ['desktop', 'portrait']) {
               const point = data.final_pearl?.[kind];
               if (point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
@@ -1032,7 +1021,7 @@
               stops = data.stops;
             }
           }
-        } catch { /* The per-stop fallback matches Revision 10 of the film. */ }
+        } catch { /* Inline stop times and pearl coordinates match film v6. */ }
         if (mode === 'static' || reduced.matches) return;
         measure();
       }

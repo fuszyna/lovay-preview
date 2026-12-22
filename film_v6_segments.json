@@ -1,0 +1,70 @@
+{
+  "stops": [
+    9.57,
+    14.62,
+    29.66,
+    34.66,
+    40.66,
+    48.66,
+    60.1666666667,
+    65.1666666667,
+    72.7666666667
+  ],
+  "cut_time": 48.6666666667,
+  "cut_frame": 1168,
+  "loop_stop": 55.6666666667,
+  "duration": 72.8333333333,
+  "logo_hold_until": 1.0,
+  "final_pearl": {
+    "desktop": {
+      "x": 0.682,
+      "y": 0.7007,
+      "diam_frac_of_width": 0.0439
+    },
+    "mobile": {
+      "x": 0.682,
+      "y": 0.7007
+    },
+    "portrait": {
+      "x": 0.892,
+      "y": 0.6815
+    }
+  },
+  "task_reference_final_pearl": {
+    "desktop": {
+      "x": 0.642,
+      "y": 0.723
+    },
+    "mobile": {
+      "x": 0.642,
+      "y": 0.723
+    },
+    "portrait": {
+      "x": 0.74,
+      "y": 0.725
+    }
+  },
+  "final_pearl_note": "Corrected 2026-12-22 from headless measurement (desktop +9/+9 px, portrait +16/-8 px).",
+  "transition_stops": [
+    {
+      "id": "loop4d",
+      "offset": 7.0,
+      "time": 55.6666666667
+    },
+    {
+      "id": "ai_tools",
+      "offset": 11.5,
+      "time": 60.1666666667
+    },
+    {
+      "id": "knowing",
+      "offset": 16.5,
+      "time": 65.1666666667
+    },
+    {
+      "id": "closing_and_logo",
+      "offset": 24.1,
+      "time": 72.7666666667
+    }
+  ]
+}
