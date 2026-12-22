@@ -102,7 +102,8 @@
     .loader progress::-webkit-progress-value { background: #e8cf98; }
     .loader progress::-moz-progress-bar { background: #e8cf98; }
     .shade { background: radial-gradient(ellipse at 23% 50%, #0008 0%, #0003 48%, transparent 76%), linear-gradient(90deg, #01131540, transparent 80%); }
-    .copy h2 { font-size: clamp(35px, 4.2vw, 63px); font-weight: 400; }
+    .copy h2 { font-size: clamp(35px, 4.2vw, 63px); font-weight: 400; color: #fff9eb; }
+    .copy p em { color: #fbd7a3; }
     .copy p { font-size: 21px; }
     .copy-content, html:not(.portrait) .copy--garden .copy-content { text-shadow: 0 2px 24px rgba(0,0,0,.55); }
     @media (min-width: 768px) {
@@ -167,9 +168,9 @@
 .loop4d{background:transparent;color:#fff9eb;font-family:'Inter Tight',sans-serif}
 .loop4d button{font:inherit;cursor:pointer}
 .l4-stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:520px minmax(0,896px);justify-content:center;gap:56px;align-items:center;padding:0 72px}
-.loop4d h1{font:300 54px/1.06 'Source Serif 4',serif;letter-spacing:-.02em}
-.loop4d h1 em{color:#fbd7a3}
-.l4-loop{margin-top:34px;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:#f6d69d}
+.loop4d h1{font:400 54px/1.06 'Source Serif 4',serif;letter-spacing:-.02em;color:#fff9eb}
+.l4-loop-second{margin-top:10px;font:italic 400 21px/1.5 'Inter Tight',sans-serif;color:#fbd7a3}
+.l4-loop{margin-top:18px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f6d69d}
 .l4-track{position:relative;min-width:0;width:100%;max-width:896px;justify-self:end}
 .l4-strip{--closed:64px;display:flex;gap:10px;height:min(620px,calc(100svh - 80px))}
 .l4-s{position:relative;flex:0 0 64px;min-width:0;border-radius:14px;overflow:hidden;background-image:var(--image);background-size:cover;background-position:center;border:1px solid transparent;transition:flex-basis var(--duration) var(--ease),height var(--duration) var(--ease)}
@@ -205,8 +206,6 @@
 .l4-track.l4-looping .l4-loop-line{opacity:1;max-height:90px;margin-top:14px;border-top:1px solid #c98a3c66;padding-top:12px}
 .l4-dots{position:absolute;top:30px;right:34px;display:flex;gap:7px}
 .l4-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40}.l4-dots i.l4-a{background:#fbd7a3;box-shadow:0 0 10px #ffbd65}
-.l4-back{position:relative;z-index:4;pointer-events:auto;background:transparent;border:1px solid #845021;border-radius:999px;color:#845021;font:500 14px/1.2 'Inter Tight',sans-serif;min-height:40px;padding:10px 16px;margin-top:16px}
-.l4-back:focus-visible{outline:2px solid #845021;outline-offset:3px}
 .l4-rail{position:absolute;left:0;right:0;bottom:-15px;height:1px;background:#fbd7a366}
 .l4-trail{position:absolute;top:50%;height:2px;border-radius:2px;transform:translateY(-50%);background:linear-gradient(90deg,#ffbd6500,#ffbd65cc 55%,#fff9db);opacity:0;transition:opacity 900ms ease;pointer-events:none}
 .l4-trail.l4-show{opacity:.9}
@@ -219,7 +218,8 @@
  .l4-stage{display:flex;align-items:center;padding:92px 18px 4px}
  .loop4d h1{font-size:34px}
  .l4-journey-heading{padding:24px 18px 18px}
- .l4-loop{margin:14px 0 0;font-size:12.5px}
+ .l4-loop-second{font-size:16px;margin-top:8px}
+ .l4-loop{margin:10px 0 0;font-size:12px}
  .l4-strip{--closed:40px;flex-direction:column;height:calc(100svh - 100px);gap:6px}
  .l4-s{flex:0 0 var(--closed);height:var(--closed);min-height:0}
  /* Four 40px bars + four 6px gaps leave 408px for the open card at 600px. */
@@ -241,8 +241,6 @@
  .l4-ai-text{font-size:14px}
  .l4-loop-line{font-size:18px}
  .l4-track.l4-looping .l4-loop-line{max-height:54px;font-size:16px}
- .l4-back{min-height:40px;padding:8px 12px;margin-top:4px;font-size:12px}
- .l4-track.l4-looping .l4-back{min-height:36px}
  .l4-dots{top:18px;right:18px}
  .l4-rail{left:-6px;right:auto;top:0;bottom:0;width:1px;height:auto;background:#fbd7a32b}
  .l4-trail{left:50%;top:0;width:2px;height:auto;transform:translateX(-50%);background:linear-gradient(180deg,#ffbd6500,#ffbd65cc 55%,#fff9db)}
@@ -262,7 +260,7 @@
     html.static .system-block .l4-stage { position:relative; min-height:100svh; opacity:1!important; visibility:visible!important; transform:none!important; }
     html.static .system-block .l4-journey-heading { opacity:1!important; visibility:visible!important; }
     @media(max-width:600px) {
-      .system-block .l4-journey-heading { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:24px 18px; }
+      .system-block .l4-journey-heading { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-start; padding:92px 18px 18px; }
       html.static .system-block .l4-stage { flex-direction:column; }
       html.static .system-block .l4-journey-heading { position:relative; }
     }
@@ -270,7 +268,6 @@
     /* Task D: readable film stops and one card per mobile screen. */
     .topbar { left:0; max-width:none!important; background:linear-gradient(#011315b0, #01131560 70%, transparent); }
     .copy h2, .copy p { text-wrap:pretty; }
-    .copy .copy-eyebrow { margin:0 0 24px; font-size:clamp(17px,1.5vw,21px); }
     .positioning { position:absolute; margin:0; max-width:min(540px,calc(100vw - 40px)); font:400 12px/1.6 'Inter Tight',sans-serif; letter-spacing:.18em; text-transform:uppercase; color:#f5ede0b8; pointer-events:none; }
     html.static .positioning { display:none; }
     .l4-ai .l4-k, .l4-ai-text { opacity:.87; }
@@ -282,13 +279,10 @@
       .topbar { background:linear-gradient(#01131526,#01131515 70%,transparent); }
       html:not(.static) .copy, html.portrait:not(.static) .copy { top:18%; }
       html.static .copy, html.static.portrait .copy { padding-top:18lvh; }
-      .shade, html.portrait .shade, html.static .copy::before, html.static.portrait .copy::before { background:linear-gradient(to bottom,#011315a6 0%,#011315eb 18%,#011315f2 var(--shade-end,52%),#01131500 var(--shade-clear,80%),#0113150d 100%); }
+      .shade, html.portrait .shade, html.static .copy::before, html.static.portrait .copy::before { background:linear-gradient(to bottom,#011315a3 0%,#011315a3 var(--shade-end,55%),#01131500 var(--shade-clear,92%),#01131500 100%); }
       .stop6-shade { display:none; }
-      /* Coordinator fix: the hard break orphaned "in –" alone on narrow screens. */
-      .stop6-br { display:none; }
-      .l4-stage { display:flex; padding:100px 16px 16px; height:100svh; align-items:stretch; }
+      .l4-stage { display:flex; padding:246px 16px 16px; height:100svh; align-items:stretch; }
       .system-block .l4-stage { height:100svh; }
-      .l4-journey-heading { position:absolute; top:25%; left:18px; right:18px; }
       .l4-lesson { display:none; }
       .l4-track { align-self:stretch; max-width:560px; margin:auto; height:100%; overflow:hidden; border-radius:20px; touch-action:pan-y; }
       .l4-strip { display:block; position:relative; height:100%; }
@@ -307,7 +301,7 @@
       .l4-human-text { font-size:26px; line-height:1.15; }
       .l4-ai-text { font-size:17px; line-height:1.35; }
       .l4-track.l4-looping .l4-s.l4-on .l4-ai { display:block; }
-      .l4-lab, .l4-dots, .l4-rail, .l4-back { display:none; }
+      .l4-lab, .l4-dots, .l4-rail { display:none; }
       .l4-toggle { inset:0 0 auto; height:30px; z-index:5; }
       .l4-tag-round2, .l4-track.l4-looping .l4-tag-round2 { top:12px; left:16px; right:auto; transform:none; }
       .l4-track.l4-looping .l4-loop-line { margin-top:14px; padding-top:10px; font-size:16px; line-height:1.25; max-height:120px; }
@@ -315,9 +309,6 @@
       .l4-mobile-nav button { border:1px solid #08292555; border-radius:999px; min-width:44px; height:44px; background:transparent; color:#082925; font-size:20px; }
       .l4-mobile-nav button:disabled { opacity:.3; cursor:default; }
       .l4-mobile-nav .l4-next { background:#083c37; color:#fff9eb; }
-      .l4-s:last-child .l4-next { font-size:14px; padding:0 14px; }
-      .l4-s:last-child .l4-mobile-nav { flex-wrap:wrap; }
-      .l4-s:last-child .l4-nav-dots { order:-1; width:100%; justify-content:center; }
       .l4-nav-dots { display:flex; align-items:center; gap:10px; }
       .l4-nav-dots i { width:6px; height:6px; border-radius:50%; background:#08292530; }
       .l4-nav-dots .l4-a { width:12px; height:12px; background:radial-gradient(circle at 30% 25%,#fff5cd,#eab56b 45%,#ad651c); box-shadow:0 0 8px #eab56b80; }
@@ -332,8 +323,8 @@
     @media (max-width: 600px), (orientation: portrait) { .offer-bg { background-image: url('film_v6_pstop9.jpg'); } }
     .offer-wrap { position: relative; padding: 110px 72px 130px; max-width: 1440px; margin: 0 auto; }
     .offer-kicker { font: 500 12px/1 'Inter Tight', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #f6d69d; }
-    .offer-h1 { font: 300 58px/1.05 'Source Serif 4', serif; margin: 14px 0 10px; letter-spacing: -.01em; text-wrap: balance; }
-    .offer-sub { font: italic 300 26px/1.3 'Source Serif 4', serif; color: #fbd7a3; margin: 0; }
+    .offer-h1 { font: 400 58px/1.05 'Source Serif 4', serif; margin: 14px 0 10px; letter-spacing: -.01em; text-wrap: balance; }
+    .offer-sub { font: italic 400 26px/1.3 'Inter Tight', sans-serif; color: #fbd7a3; margin: 0; }
     .offer-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 54px; align-items: start; }
     .offer-card { position: relative; border-radius: 18px; background: #0b3330e6; border: 1px solid #fbd7a340; backdrop-filter: blur(6px); transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, color .3s ease; }
     .offer-card.is-open { background: linear-gradient(160deg, #fff8eb, #fbeedd); color: #082925; border-color: transparent; box-shadow: 0 24px 60px #0007; }
@@ -431,57 +422,63 @@
         </header>
         <div class="logo" aria-label="lovay"><span class="logo-text">lovay</span><span class="baseline"></span></div>
         <p class="positioning">Brand strategy &amp; AI-powered marketing systems for consumer brands</p>
-        <article class="copy" data-movement="3" data-stop="9.57" data-chapter="Beneath the surface" aria-labelledby="stop1-title">
+        <article class="copy" data-movement="3" data-stop="9.57" data-img="1" data-chapter="Beneath the surface" aria-labelledby="stop1-title">
           <img class="stop-image" src="stop1.jpg" alt="A pearl rests in a sea anemone.">
           <div class="copy-content">
             <h2 id="stop1-title">The ideas that set a brand apart are rarely found on the surface.</h2>
             <p>Standing out takes more than another trend, another post, another&nbsp;tool.</p>
           </div>
         </article>
-        <article class="copy" data-movement="1.4" data-stop="14.62" data-chapter="Coming alive" aria-labelledby="stop2-title">
+        <article class="copy" data-movement="1.4" data-stop="14.62" data-img="2" data-chapter="Coming alive" aria-labelledby="stop2-title">
           <img class="stop-image" src="stop2.jpg" alt="The glowing pearl brings the flower to life, connecting threads of light.">
           <div class="copy-content">
             <h2 id="stop2-title">It starts with understanding who your brand really is.</h2>
             <p>What it stands for, what it means to people, and what makes it truly valuable.</p>
           </div>
         </article>
-        <article class="copy" data-movement="4.2" data-stop="29.66" data-chapter="Always learning" aria-labelledby="stop3-title">
+        <article class="copy" data-movement="4.2" data-stop="29.66" data-img="3" data-chapter="Always learning" aria-labelledby="stop3-title">
           <img class="stop-image" src="stop3.jpg" alt="A vast underwater cavern with a column of light.">
           <div class="copy-content">
             <h2 id="stop3-title">But great marketing doesn't stop at one great idea.</h2>
             <p>It keeps learning – from every post, every campaign, every result.</p>
           </div>
         </article>
-        <article class="copy copy--ai" data-movement="2" data-stop="34.66" data-chapter="The living system" aria-labelledby="stop4-title">
+        <article class="copy copy--ai" data-movement="2" data-stop="34.66" data-img="4" data-chapter="The living system" aria-labelledby="stop4-title">
           <img class="stop-image" src="stop4.jpg" alt="The underwater journey continues toward a garden.">
           <div class="copy-content">
-            <p class="copy-eyebrow">Your brand creates content. Runs campaigns. Collects data.</p>
             <h2 id="stop4-title">But how much of what you learn actually shapes what you do&nbsp;next?</h2>
           </div>
         </article>
-        <article class="copy copy--garden" data-movement="2" data-stop="40.66" data-chapter="The living system" aria-labelledby="stop5-title">
+        <article class="copy copy--garden" data-movement="2" data-stop="40.66" data-img="5" data-chapter="The living system" aria-labelledby="stop5-title">
           <img class="stop-image" src="stop5.jpg" alt="An underwater garden waits in the darkness.">
           <div class="copy-content">
-            <h2 id="stop5-title">Your AI tools probably don't know what happened in your last campaign.</h2>
-            <p><em style="color:#fbd7a3">Your marketing system should.</em></p>
+            <h2 id="stop5-title">AI can help you create more.</h2>
+            <p><em>But can it help you learn from what you've already created?</em></p>
           </div>
         </article>
-        <article class="copy copy--ai" data-movement="2.8" data-stop="48.66" data-chapter="The living system" aria-labelledby="stop6-title">
+        <article class="copy copy--garden" data-movement="2" data-stop="44.66" data-img="5b" data-chapter="The living system" aria-labelledby="stop5b-title">
+          <img class="stop-image" src="stop5b.jpg" alt="The dark garden begins to glow as the pearl's light reaches it.">
+          <div class="copy-content">
+            <h2 id="stop5b-title">Your AI tools probably don't know what happened in your last campaign.</h2>
+            <p><em>Your marketing system should.</em></p>
+          </div>
+        </article>
+        <article class="copy copy--ai" data-movement="2.8" data-stop="48.66" data-img="6" data-chapter="The living system" aria-labelledby="stop6-title">
           <img class="stop-image" src="stop6.jpg" alt="The underwater garden lights up as a living system.">
           <div class="copy-content">
-            <h2 id="stop6-title">This is where AI comes&nbsp;in –<br class="stop6-br"> not as a shortcut, but as a&nbsp;system.</h2>
+            <h2 id="stop6-title">That's why I use AI as a&nbsp;system, not a shortcut.</h2>
           </div>
         </article>
         <article class="system-block loop4d" aria-labelledby="loop-title" aria-hidden="true" inert>
 <div class="l4-stage">
-  <header class="l4-journey-heading"><h1 id="loop-title">One loop. Five steps.<br><em>Every round smarter.</em></h1><p class="l4-loop">↻ 05 feeds back into 01</p></header>
+  <header class="l4-journey-heading"><h1 id="loop-title">One loop. Five steps.</h1><p class="l4-loop-second">Every round smarter.</p><p class="l4-loop">↻ 05 feeds back into 01</p></header>
   <div class="l4-track"><div class="l4-strip" aria-label="The five marketing steps"></div><div class="l4-rail" aria-hidden="true"><span class="l4-trail"></span><span class="l4-pearl"></span></div></div></div>
 </article>
-        <article class="copy" data-movement="2" data-stop="65.166667" data-chapter="Where I come in" aria-labelledby="stop8-title">
+        <article class="copy" data-movement="2" data-stop="65.166667" data-img="v6-8" data-chapter="Where I come in" aria-labelledby="stop8-title">
           <img class="stop-image" src="film_v6_stop8.jpg" alt="The pearl approaches the underwater cave.">
           <div class="copy-content"><h2 id="stop8-title">Knowing what to automate is a skill.<br>Knowing what not to automate is experience.</h2></div>
         </article>
-        <article class="copy copy--ai" data-movement="3" data-stop="72.766667" data-chapter="Where I come in" aria-labelledby="stop9-title">
+        <article class="copy copy--ai" data-movement="3" data-stop="72.766667" data-img="v6-9" data-chapter="Where I come in" aria-labelledby="stop9-title">
           <img class="stop-image" src="film_v6_stop9.jpg" alt="The golden pearl rests in the cave.">
           <div class="copy-content"><h2 id="stop9-title">That's where I come in.</h2></div>
         </article>
@@ -609,7 +606,7 @@
       const systemBlock = $('.system-block');
       const systemDim = $('.system-dim'), heartbeat = $('.heartbeat');
       const closingLogo = $('.closing-logo'), endFade = $('.end-fade');
-      let finalPearl = { desktop: { x: .6763, y: .6907, diam_frac_of_width: .0439 }, portrait: { x: .8512, y: .6931 } };
+      let finalPearl = { desktop: { x: .6763, y: .6907, diam_frac_of_width: .0439 }, portrait: { x: .8512, y: .6931, diam_frac_of_width: .14 } };
       let loopStop = 60.166667;
       const loader = $('.loader'), meter = $('progress'), status = $('.download-status');
       const copies = [...document.querySelectorAll('.copy')], pill = $('.chapter');
@@ -624,16 +621,19 @@
         $('.first-frame').hidden = false;
         $('.first-frame').src = `${prefix}0.jpg?v=1797893260`;
         video.poster = `${prefix}0.jpg?v=1797893260`;
-        copies.forEach((copy, i) => { copy.querySelector('.stop-image').src = i < 6
-          ? `${prefix}${i + 1}.jpg?v=1797893260`
-          : `film_v6_${prefix}${i + 2}.jpg`; });
+        copies.forEach(copy => {
+          const key = copy.dataset.img;
+          copy.querySelector('.stop-image').src = key.startsWith('v6-')
+            ? `film_v6_${prefix}${key.slice(3)}.jpg`
+            : `${prefix}${key}.jpg?v=1797893260`;
+        });
       }
       updateMedia();
       const names = copies.map(copy => copy.dataset.chapter);
       // Each stop defines its incoming movement in viewport heights.
       let timelineEnd = 0, systemStart = 0, systemEnd = 0;
       const holds = copies.map((copy, i) => {
-        if (i === 6) { systemStart = timelineEnd + 2.8; timelineEnd = systemStart + 5.1; systemEnd = timelineEnd; }
+        if (i === 7) { systemStart = timelineEnd + 2.8; timelineEnd = systemStart + 10.2; systemEnd = timelineEnd; }
         const start = timelineEnd + Number(copy.dataset.movement);
         timelineEnd = start + (matchMedia('(max-width:600px), (orientation:portrait)').matches ? .56 : .35);
         return [start, timelineEnd];
@@ -662,7 +662,7 @@
  const totalSegments = steps.length + 1;
  const stage=systemBlock.querySelector('.l4-stage'), strip=systemBlock.querySelector('.l4-strip'), track=systemBlock.querySelector('.l4-track'), pearl=systemBlock.querySelector('.l4-pearl'), trail=systemBlock.querySelector('.l4-trail');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), mobile=matchMedia('(max-width:600px), (orientation:portrait)');
- strip.innerHTML=steps.map(([title,img,ai,human,focus='50% 50%'],i)=>`<article class="l4-s" style="--image:url('img4d/${img}.jpg');--focus:${focus}"><button class="l4-toggle" id="step-${i}" aria-label="${String(i+1).padStart(2,'0')} ${title}" aria-expanded="false" aria-controls="panel-${i}"><span class="l4-lab"><b>${String(i+1).padStart(2,'0')}</b> ${title}</span>${i===0?'<span class="l4-tag-round2" aria-hidden="true">Round 2</span>':''}</button><div class="l4-panel" id="panel-${i}" role="region" aria-labelledby="step-${i}" inert><div class="l4-picture" aria-hidden="true"></div><div class="l4-dots" aria-hidden="true">${steps.map((_,j)=>`<i class="${i===j?'l4-a':''}"></i>`).join('')}</div><div class="l4-txt"><div class="l4-copy"><div class="l4-num">${String(i+1).padStart(2,'0')} / 05</div><h2>${title}</h2><div class="l4-pair"><div class="l4-h"><div class="l4-k">A human decides</div><p class="l4-human-text">${human}</p></div><div class="l4-ai"><div class="l4-k">AI accelerates</div><p class="l4-ai-text">${ai}</p></div></div>${i===4?'<button class="l4-back">↻ Back to 01 · Strategy</button><p class="l4-loop-line" aria-hidden="true">This insight now shapes the next strategy.</p>':''}</div></div></div></article>`).join('');
+ strip.innerHTML=steps.map(([title,img,ai,human,focus='50% 50%'],i)=>`<article class="l4-s" style="--image:url('img4d/${img}.jpg');--focus:${focus}"><button class="l4-toggle" id="step-${i}" aria-label="${String(i+1).padStart(2,'0')} ${title}" aria-expanded="false" aria-controls="panel-${i}"><span class="l4-lab"><b>${String(i+1).padStart(2,'0')}</b> ${title}</span>${i===0?'<span class="l4-tag-round2" aria-hidden="true">Round 2</span>':''}</button><div class="l4-panel" id="panel-${i}" role="region" aria-labelledby="step-${i}" inert><div class="l4-picture" aria-hidden="true"></div><div class="l4-dots" aria-hidden="true">${steps.map((_,j)=>`<i class="${i===j?'l4-a':''}"></i>`).join('')}</div><div class="l4-txt"><div class="l4-copy"><div class="l4-num">${String(i+1).padStart(2,'0')} / 05</div><h2>${title}</h2><div class="l4-pair"><div class="l4-h"><div class="l4-k">A human decides</div><p class="l4-human-text">${human}</p></div><div class="l4-ai"><div class="l4-k">AI accelerates</div><p class="l4-ai-text">${ai}</p></div></div>${i===4?'<p class="l4-loop-line" aria-hidden="true">This insight now shapes the next strategy.</p>':''}</div></div></div></article>`).join('');
  const heading=systemBlock.querySelector('.l4-journey-heading');
  const cards=[...strip.children], buttons=cards.map(c=>c.querySelector('.l4-toggle'));
  const learned='Learned: quick recipe videos got more saves than product photos.';
@@ -671,14 +671,13 @@
  lesson.innerHTML=example+learned;
  heading.insertAdjacentHTML('beforeend',`<p class="l4-lesson" hidden>${example}${learned}</p>`);
  cards[0].querySelector('.l4-human-text').insertAdjacentHTML('beforebegin','<span class="l4-example l4-strategy-example" hidden>Example</span>');
- systemBlock.querySelector('.l4-back').textContent='↻ Start the next round';
  cards.forEach((card,i)=>{
-  card.querySelector('.l4-txt').insertAdjacentHTML('beforeend',`<div class="l4-mobile-nav"><button class="l4-prev" aria-label="Previous step" ${i===0?'disabled':''}>←</button><div class="l4-nav-dots" aria-label="Step ${i+1} of 5">${steps.map((_,j)=>`<i class="${i===j?'l4-a':''}"></i>`).join('')}</div><button class="l4-next" aria-label="${i===4?'Start the next round':'Next step'}">${i===4?'Start the next round →':'→'}</button></div>`);
+  card.querySelector('.l4-txt').insertAdjacentHTML('beforeend',`<div class="l4-mobile-nav"><button class="l4-prev" aria-label="Previous step" ${i===0?'disabled':''}>←</button><div class="l4-nav-dots" aria-label="Step ${i+1} of 5">${steps.map((_,j)=>`<i class="${i===j?'l4-a':''}"></i>`).join('')}</div><button class="l4-next" aria-label="Next step" ${i===4?'disabled':''}>→</button></div>`);
   card.querySelector('.l4-prev').addEventListener('click',()=>go(Math.max(0,i-1)));
-  card.querySelector('.l4-next').addEventListener('click',()=>go(i===4?5:i+1));
+  card.querySelector('.l4-next').addEventListener('click',()=>go(Math.min(4,i+1)));
  });
  let active=-1, loopActive=false, pulsing=false, pulseTimer=null;
- function geometry(){return {start:top+(systemStart+.6)*height,travel:4.2*height}}
+ function geometry(){return {start:top+(systemStart+1.2)*height,travel:8.4*height}}
  function axisProp(){return mobile.matches?'top':'left'}
  function pearlCenter(index){
   const vertical=mobile.matches, size=vertical?strip.offsetHeight:strip.offsetWidth;
@@ -755,15 +754,12 @@
    if(!direction)return;event.preventDefault();const next=Math.max(0,Math.min(4,i+direction));buttons[next].focus({preventScroll:true});go(next);
   });
  });
- systemBlock.querySelector('.l4-back').addEventListener('click',()=>{
-  go(5);
- });
  let touchStart=null;
  strip.addEventListener('touchstart',event=>{const t=event.touches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
  strip.addEventListener('touchend',event=>{
   if(!mobile.matches||!touchStart)return;
   const t=event.changedTouches[0], dx=t.clientX-touchStart.x, dy=t.clientY-touchStart.y;touchStart=null;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?(active===4?5:active+1):Math.max(0,active-1));
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?Math.min(4,active+1):Math.max(0,active-1));
  },{passive:true});
 
  function visible(element,opacity,shift=0){
@@ -775,17 +771,34 @@
  }
  mobile.addEventListener('change',()=>movePearl());
  window.addEventListener('resize',()=>movePearl());
+ // The heading arrives centred (matching the card strip) and climbs to the top
+ // of its column as the loop settles in, so the cards read clearly beneath it.
+ function headingRise(local){
+  const rise=ease(clamp((local-.15)/1));
+  if(mobile.matches)return (1-rise)*18;
+  const restTop=40;
+  const centerOffset=Math.max(0,(stage.clientHeight-heading.offsetHeight)/2-restTop);
+  return -(rise*centerOffset);
+ }
+ function paintHeading(opacity,local){
+  heading.style.opacity=String(opacity);
+  heading.style.visibility=opacity>0?'visible':'hidden';
+  heading.style.transform=`translateY(${headingRise(local)}px)`;
+  heading.inert=opacity===0;
+  heading.setAttribute('aria-hidden',String(opacity===0));
+ }
  return {
   paint(local,shown){
    if(!shown){setLoop(false);clearTimeout(pulseTimer);pulsing=false;hideTrail();pearl.classList.remove('l4-loop-travel');cards[0].classList.remove('l4-pulse-heartbeat');}
-   else update(Math.min(5,Math.max(0,Math.floor((local-.6)/.7))));
-   const stripOpacity=Math.min(ease(local/.3),1-ease((local-4.8)/.3));
+   else update(Math.min(5,Math.max(0,Math.floor((local-1.2)/1.4))));
+   const stripOpacity=Math.min(ease(local/.6),1-ease((local-9.6)/.6));
    visible(stage,stripOpacity,24*(1-stripOpacity));
-   visible(heading,mobile.matches?1-ease((local-.3)/.3):1);
-   visible(track,mobile.matches?ease((local-.3)/.3):1);
+   visible(track,stripOpacity);
+   paintHeading(stripOpacity,local);
   },
   staticMode(){
-   [stage,heading,track].forEach(el=>visible(el,1));
+   [stage,track].forEach(el=>visible(el,1));
+   paintHeading(1,2);
    update(0);
   }
  };
@@ -856,24 +869,64 @@
         const width = Math.max(w, h * ar), drawnHeight = width / ar;
         return { x: (w - width) / 2 + x * width, y: (h - drawnHeight) / 2 + y * drawnHeight, width };
       }
+      // Measures the word's true ink extent (including glyph overhang like the "y"
+      // descender tail, which a layout-box measurement misses) at a reference size,
+      // so callers can scale linearly rather than re-measuring canvas text per frame.
+      let logoInkCanvas = null;
+      function logoInkRatios(weight) {
+        logoInkCanvas = logoInkCanvas || document.createElement('canvas');
+        const ctx = logoInkCanvas.getContext('2d');
+        const ref = 200;
+        ctx.font = `${weight} ${ref}px 'Source Serif 4', serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${ref * -.055}px`;
+        const m = ctx.measureText('lovay');
+        // actualBoundingBoxLeft/Right are signed distances from the text origin;
+        // divide by the reference size so the ratios scale to any font size.
+        return { left: m.actualBoundingBoxLeft / ref, right: m.actualBoundingBoxRight / ref };
+      }
       function placeLogo(element, point, closing = false) {
         const portrait = media === 'portrait', w = stage.clientWidth;
         element.style.fontSize = portrait ? `${Math.min(96, Math.max(44, w * .16))}px` : '';
-        if (closing && !portrait) {
-          // Source Serif's period is about .14em: match it to the filmed pearl.
-          element.style.fontSize = `${point.width * finalPearl.desktop.diam_frac_of_width / .14}px`;
+        if (closing) {
+          // Match the opening pearl-as-the-dot relationship: the letters' x-height
+          // should run about 1.1-1.3x the filmed pearl's diameter (Source Serif 4's
+          // x-height measures ~.5125em at this weight).
+          const diamFrac = finalPearl[portrait ? 'portrait' : 'desktop'].diam_frac_of_width;
+          if (diamFrac) element.style.fontSize = `${point.width * diamFrac * 1.2 / .5125}px`;
         }
         element.style.left = '0px'; element.style.top = '0px';
         const size = parseFloat(getComputedStyle(element).fontSize);
         const word = element.querySelector('.logo-text');
-        const available = Math.max(0, point.x - 16);
-        element.style.fontSize = `${size * Math.min(1, available / (word.getBoundingClientRect().width + size * .14))}px`;
-        const rect = element.getBoundingClientRect(), text = word.getBoundingClientRect();
+        if (closing) {
+          // Position from the word's real ink box (not its layout box) so the "y"
+          // tail's overhang can never touch the pearl: keep the gap between the
+          // rightmost ink and the pearl's left edge at >= .35x the pearl's diameter,
+          // shrinking the font rather than the gap if the word would otherwise
+          // overflow the viewport on narrow screens.
+          const diamFrac = finalPearl[portrait ? 'portrait' : 'desktop'].diam_frac_of_width || 0;
+          const pearlPx = point.width * diamFrac;
+          const requiredGap = pearlPx * .35;
+          const marginLeft = 16;
+          const pearlLeftEdge = point.x - pearlPx / 2;
+          const weight = getComputedStyle(element).fontWeight;
+          const ink = logoInkRatios(weight);
+          const inkSpanPerEm = ink.right + ink.left; // total ink width per 1px of font-size
+          const availableSpan = Math.max(0, pearlLeftEdge - requiredGap - marginLeft);
+          const finalSize = Math.min(size, inkSpanPerEm > 0 ? availableSpan / inkSpanPerEm : size);
+          element.style.fontSize = `${finalSize}px`;
+          const rightInk = finalSize * ink.right;
+          element.style.left = `${pearlLeftEdge - requiredGap - rightInk}px`;
+        } else {
+          const available = Math.max(0, point.x - 16);
+          element.style.fontSize = `${size * Math.min(1, available / (word.getBoundingClientRect().width + size * .14))}px`;
+          const rect0 = element.getBoundingClientRect(), text0 = word.getBoundingClientRect();
+          const gap = parseFloat(getComputedStyle(element).fontSize) * .14;
+          element.style.left = `${point.x - gap - (text0.right - rect0.left)}px`;
+        }
+        const rect = element.getBoundingClientRect();
         const baseline = element.querySelector('.baseline').getBoundingClientRect();
-        // Coordinator fix: the portrait pearl is bigger (relative to the logo size)
-        // than .43em of breathing room allows, so the "y" was touching/overlapping it.
-        const gap = parseFloat(getComputedStyle(element).fontSize) * (closing ? (portrait ? .9 : .25) : .14);
-        element.style.left = `${point.x - gap - (text.right - rect.left)}px`;
         element.style.top = `${point.y - (baseline.top - rect.top)}px`;
       }
       function positionLogo() {
@@ -892,7 +945,7 @@
         heartbeat.style.left = `${beat.x}px`; heartbeat.style.top = `${beat.y}px`;
         heartbeat.style.width = heartbeat.style.height = `${beat.width * .16}px`;
       }
-      const movementStartAt = i => i === 6 ? systemEnd : i ? holds[i - 1][1] : 0;
+      const movementStartAt = i => i === 7 ? systemEnd : i ? holds[i - 1][1] : 0;
       function measure() {
         height = Math.max(1, stage.clientHeight);
         if (mode !== 'static') film.style.setProperty('--film-height', `${(timelineEnd + 1) * height}px`);
@@ -905,12 +958,12 @@
         return t * t * (3 - 2 * t);
       }
       function timeAt(p) {
-        if (p >= holds[5][1] && p < systemStart)
-          return stops[5] + (loopStop - stops[5]) * ease((p - holds[5][1]) / (systemStart - holds[5][1]));
+        if (p >= holds[6][1] && p < systemStart)
+          return stops[6] + (loopStop - stops[6]) * ease((p - holds[6][1]) / (systemStart - holds[6][1]));
         if (p >= systemStart && p <= systemEnd) return loopStop;
         for (let i = 0; i < holds.length; i++) {
           const movementStart = movementStartAt(i);
-          const previousTime = i === 6 ? loopStop : i ? stops[i - 1] : 0;
+          const previousTime = i === 7 ? loopStop : i ? stops[i - 1] : 0;
           const [start, end] = holds[i];
           if (p < start) {
             return previousTime + (stops[i] - previousTime) *
@@ -923,7 +976,7 @@
       function stopShadeOpacity(p, i) {
         const [start,end]=holds[i], incoming=start-movementStartAt(i);
         const entering=ease((p-(start-incoming*.25))/(incoming*.18));
-        const outgoing=i===5?systemStart-end:i<holds.length-1?holds[i+1][0]-end:.4;
+        const outgoing=i===6?systemStart-end:i<holds.length-1?holds[i+1][0]-end:.4;
         return Math.min(entering,1-ease((p-end)/Math.min(.4,outgoing*.25)));
       }
       function textOpacity(p, i) {
@@ -934,14 +987,14 @@
         if (matchMedia('(max-width:600px), (orientation:portrait)').matches) {
           const arrived=ease((p-(start-fadeIn*.2))/(fadeIn*.2));
           if(i===copies.length-1)return Math.min(arrived,1-ease(((p-start)/(end-start)-.35)/.25));
-          const next=i===5?systemStart:holds[i+1][0];
+          const next=i===6?systemStart:holds[i+1][0];
           const leaving=1-ease((p-end)/Math.min(.4,(next-end)*.25));
           return Math.min(arrived,leaving);
         }
         // Standard overlaps; stop 6 hands off to the loop and stop 9 to the logo.
         const leaving = i < holds.length - 1
           ? 1 - ease((p - end) / ((holds[i + 1][0] - end) * .25)) : 1;
-        if (i === 5) {
+        if (i === 6) {
           // In the illuminated garden, fade in once the scroll has settled on the
           // plateau (not during the approach), so it never overlaps the movement.
           const settled = ease((p - start) / ((end - start) * .45));
@@ -988,10 +1041,10 @@
           copy.setAttribute('aria-hidden', String(opacity === 0));
           strongest = Math.max(strongest, opacity);
           if (copy.classList.contains('copy--garden')) gardenOpacity = Math.max(gardenOpacity, opacity);
-          if (i === 5) stop6Opacity = opacity;
+          if (i === 6) stop6Opacity = opacity;
         });
         const local = progress - systemStart;
-        const systemOpacity = ready ? Math.min(ease(local / .3), 1 - ease((local - 4.8) / .3)) : 0;
+        const systemOpacity = ready ? Math.min(ease(local / .6), 1 - ease((local - 9.6) / .6)) : 0;
         systemDim.style.opacity = String(systemOpacity);
         systemBlock.style.opacity = String(systemOpacity);
         systemBlock.style.visibility = systemOpacity > 0 ? 'visible' : 'hidden';
@@ -1014,7 +1067,7 @@
           if(reading){
             const bottom=reading.getBoundingClientRect().bottom-stage.getBoundingClientRect().top;
             shade.style.setProperty('--shade-end',`${Math.min(78,bottom/height*100+2)}%`);
-            shade.style.setProperty('--shade-clear',`${Math.min(96,bottom/height*100+24)}%`);
+            shade.style.setProperty('--shade-clear',`${Math.min(98,bottom/height*100+38)}%`);
           }
         }
         gardenShade.style.opacity = String(gardenOpacity);
