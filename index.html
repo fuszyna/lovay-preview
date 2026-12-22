@@ -24,6 +24,13 @@
     .video { object-fit: cover; z-index: -3; }
     .first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -4; }
     .loader { position: absolute; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: 160px; z-index: 4; display: grid; place-content: center; gap: 12px; opacity: .75; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .video-b { visibility: hidden; }
+    /* Task G: thin gold bar when scrubbing runs ahead of the next chunk's download. */
+    .chunk-wait { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 7; opacity: 0; pointer-events: none; transition: opacity .25s ease; background: #f5ede014; }
+    .chunk-wait.active { opacity: 1; }
+    .chunk-wait-bar { display: block; height: 100%; width: 35%; background: #e8cf98; box-shadow: 0 0 10px #e8cf9899; animation: chunk-wait-sweep 1.1s ease-in-out infinite; }
+    @keyframes chunk-wait-sweep { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .chunk-wait-bar { animation: none; margin-left: 0; width: 100%; } }
     .loader progress { width: 160px; height: 2px; border: 0; background: #f5ede033; accent-color: var(--cream); }
     .loader progress::-webkit-progress-bar { background: #f5ede033; }
     .loader progress::-webkit-progress-value { background: var(--cream); }
@@ -400,6 +407,7 @@
       <div class="stage">
         <img class="first-frame" src="stop0.jpg" alt="">
         <video class="video" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
+        <video class="video video-b" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
         <video class="video intro-video" autoplay muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture hidden></video>
         <canvas class="particles" aria-hidden="true"></canvas>
         <div class="shade" aria-hidden="true"></div>
@@ -412,6 +420,7 @@
           <progress max="100" value="0" aria-label="Film download progress"></progress>
           <span class="download-status">0%</span>
         </div>
+        <div class="chunk-wait" aria-hidden="true"><span class="chunk-wait-bar"></span></div>
         <header class="topbar">
           <nav aria-label="Main navigation">
             <a role="link" aria-disabled="true">Work</a><span aria-hidden="true">·</span>
@@ -600,7 +609,13 @@
       const $ = selector => document.querySelector(selector);
       const root = document.documentElement, film = $('.film'), stage = $('.stage');
       const intro = $('.intro-video');
-      const video = $('.video'), logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
+      // Task G: two swappable <video> slots ("double buffer") hold adjacent film
+      // chunks; `video` always refers to whichever slot is currently on screen.
+      let video = $('.video:not(.video-b):not(.intro-video)');
+      const videoB = $('.video-b');
+      const videoSlots = [video, videoB];
+      const chunkWait = $('.chunk-wait');
+      const logo = $('.logo'), hint = $('.hint'), shade = $('.shade');
       const gardenShade = $('.garden-shade');
       const stop6Shade = $('.stop6-shade');
       const systemBlock = $('.system-block');
@@ -648,7 +663,45 @@
       let plateau = false, zoomReset = 0;
       let blobPrepared = false, handoffPending = false, introStopped = false;
       let viewportWidth = innerWidth;
-      let controller = null, blobURL = null, generation = 0;
+      let controller = null, generation = 0;
+
+      // Task G: film_v6* is split into 8 frame-accurate chunks (1-frame overlap at
+      // each join) so the first scrollable state only needs chunk 0, not the whole
+      // film. Inline defaults mirror film_chunks/manifest.json (24fps, frames
+      // 0/230/351/712/832/1168/1444/1564/1747); the manifest can override them.
+      let chunkBounds = [
+        [0, 9.5833333], [9.5833333, 14.625], [14.625, 29.6666667], [29.6666667, 34.6666667],
+        [34.6666667, 48.6666667], [48.6666667, 60.1666667], [60.1666667, 65.1666667], [65.1666667, 72.7916667]
+      ];
+      let codecKey = null; // 'av1' | 'hevc' | 'h264', resolved once from canPlayType
+      let chunkManifest = null;
+      const chunkSlotIndex = [0, -1]; // which chunk index each videoSlots[n] currently holds (-1 = empty)
+      const chunkBlobs = []; // cached object URLs per chunk index, survive backward scrolling
+      const chunkBytes = []; // per-chunk byte size (from manifest, for the progress bar)
+      let highestLoaded = -1; // highest contiguously-fetched chunk index
+      let loaderGen = 0; // bumped whenever the sequential chunk loader must restart
+      let activeChunkIndex = 0, standbySlot = 1;
+      let chunkSwapBusy = false, waitingOnChunk = false;
+      const chunkDuration = i => chunkBounds[i][1] - chunkBounds[i][0];
+      const chunkForTime = t => {
+        for (let i = 0; i < chunkBounds.length; i++) if (t <= chunkBounds[i][1] + 1e-6 || i === chunkBounds.length - 1) return i;
+        return chunkBounds.length - 1;
+      };
+      function posterURL(i) {
+        const portrait = media === 'portrait';
+        return `film_chunks/poster_${portrait ? 'port' : 'land'}_c${i + 1}.webp?v=1797893260`;
+      }
+      function chunkURL(i) {
+        return `film_chunks/${media}_c${i + 1}_${codecKey}.mp4`;
+      }
+      function resolveCodec() {
+        const probe = document.createElement('video');
+        const can = type => probe.canPlayType(type).replace('no', '');
+        // AV1 -> HEVC (hvc1, Safari/iOS) -> H.264 fallback, as specified.
+        if (can('video/mp4; codecs="av01.0.05M.08"')) return 'av1';
+        if (can('video/mp4; codecs="hvc1.1.6.L93.B0"')) return 'hevc';
+        return 'h264';
+      }
 
       const loop4d = (() => {
 
@@ -1025,7 +1078,7 @@
         lockScroll(false);
       }
       function paint() {
-        const time = automatic ? intro.currentTime : video.currentTime;
+        const time = automatic ? intro.currentTime : chunkBounds[activeChunkIndex][0] + video.currentTime;
         // Keep the filmed dot anchored while the final plateau gently zooms.
         const final = finalPearl[media === 'portrait' ? 'portrait' : 'desktop'];
         const anchor = framePoint(final.x, final.y);
@@ -1084,6 +1137,90 @@
       function wake() {
         if (!frame && mode !== 'static' && !document.hidden) frame = requestAnimationFrame(tick);
       }
+      // Task G: whichever chunk holds the current local play-head ("active"); the
+      // other slot is the "standby" buffer, primed ahead of the swap.
+      function standbyIdx() { return video === videoSlots[0] ? 1 : 0; }
+      // Shared with the intro->chunk-0 handoff below: wait for the seek to land AND
+      // for the browser to actually paint that frame before anything is revealed.
+      function onFramePainted(el, callback) {
+        let done = false;
+        const finish = () => { if (done) return; done = true; callback(); };
+        if (typeof el.requestVideoFrameCallback === 'function') {
+          el.requestVideoFrameCallback(finish);
+          setTimeout(finish, 180);
+        } else {
+          requestAnimationFrame(() => requestAnimationFrame(finish));
+        }
+      }
+      function commitSwap(targetIndex, sIdx) {
+        const oldActive = video, newActive = videoSlots[sIdx];
+        newActive.style.transform = oldActive.style.transform;
+        newActive.style.transformOrigin = oldActive.style.transformOrigin;
+        newActive.classList.toggle('breathing', oldActive.classList.contains('breathing'));
+        newActive.style.visibility = 'visible';
+        oldActive.style.visibility = 'hidden';
+        oldActive.classList.remove('breathing');
+        video = newActive;
+        activeChunkIndex = targetIndex;
+      }
+      // Loads/seeks the standby slot to the chunk+frame the scrub needs next, then
+      // swaps it in only once that exact frame is confirmed painted (same
+      // seeked -> requestVideoFrameCallback gate as the intro handoff), so the cut
+      // between chunks (which share one overlap frame) is never visible.
+      function trySwapChunk(targetIndex) {
+        if (chunkSwapBusy || targetIndex === activeChunkIndex || !chunkBlobs[targetIndex]) return;
+        chunkSwapBusy = true;
+        const gen = generation;
+        const sIdx = standbyIdx();
+        const standby = videoSlots[sIdx];
+        const localTime = clamp(current - chunkBounds[targetIndex][0], 0, chunkDuration(targetIndex) - epsilon);
+        const settle = () => { chunkSwapBusy = false; };
+        const waitThenPaint = () => {
+          if (gen !== generation) { settle(); return; }
+          if (standby.seeking || standby.readyState < 2) { requestAnimationFrame(waitThenPaint); return; }
+          onFramePainted(standby, () => {
+            if (gen !== generation) { settle(); return; }
+            commitSwap(targetIndex, sIdx);
+            settle();
+          });
+        };
+        if (chunkSlotIndex[sIdx] !== targetIndex) {
+          chunkSlotIndex[sIdx] = targetIndex;
+          standby.poster = posterURL(targetIndex);
+          standby.src = chunkBlobs[targetIndex];
+          standby.load();
+          const onLoaded = () => {
+            standby.removeEventListener('loadeddata', onLoaded);
+            if (gen !== generation) { settle(); return; }
+            standby.currentTime = localTime;
+            waitThenPaint();
+          };
+          standby.addEventListener('loadeddata', onLoaded);
+        } else if (Math.abs(standby.currentTime - localTime) > epsilon || standby.seeking) {
+          standby.currentTime = localTime;
+          waitThenPaint();
+        } else {
+          waitThenPaint();
+        }
+      }
+      // Runs every tick while scrubbing: crosses a chunk boundary when the next
+      // chunk is ready, or freezes on the active chunk's last painted frame (and
+      // raises the thin gold wait-bar) when the scrub has outrun the download.
+      function stepChunks() {
+        const desired = chunkForTime(current);
+        if (desired !== activeChunkIndex) {
+          if (chunkBlobs[desired]) { waitingOnChunk = false; trySwapChunk(desired); }
+          else waitingOnChunk = true;
+        } else {
+          waitingOnChunk = false;
+        }
+        const cStart = chunkBounds[activeChunkIndex][0];
+        const localSeek = clamp(current - cStart, 0, chunkDuration(activeChunkIndex) - epsilon);
+        if (!video.seeking && Math.abs(video.currentTime - localSeek) >= epsilon) {
+          video.currentTime = localSeek;
+        }
+        chunkWait.classList.toggle('active', waitingOnChunk);
+      }
       function tick(now) {
         frame = 0;
         const dt = last ? Math.min(now - last, 64) : 16.67;
@@ -1092,22 +1229,31 @@
         if (ready) {
           current += (target - current) * (1 - Math.pow(1 - .09, dt / 16.7));
           if (Math.abs(target - current) < .002) current = target;
-          const seekTime = clamp(current, 0, Math.max(0, video.duration - .001));
-          if (!video.seeking && Math.abs(video.currentTime - seekTime) >= epsilon) {
-            video.currentTime = seekTime;
-          }
+          stepChunks();
         }
         paint();
-        if ((automatic && !introStopped) || (ready && (current !== target || Math.abs(video.currentTime - target) >= epsilon))) wake();
+        const absTime = chunkBounds[activeChunkIndex][0] + video.currentTime;
+        if ((automatic && !introStopped) || (ready && (current !== target || waitingOnChunk || Math.abs(absTime - target) >= epsilon))) wake();
         if (!frame) last = 0;
       }
       function releaseVideo() {
         ready = false; blobPrepared = false; handoffPending = false;
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-        if (blobURL) URL.revokeObjectURL(blobURL);
-        blobURL = null;
+        chunkSwapBusy = false; waitingOnChunk = false;
+        chunkWait.classList.remove('active');
+        for (const slot of videoSlots) {
+          slot.pause();
+          slot.removeAttribute('src');
+          slot.load();
+          slot.style.visibility = '';
+          slot.style.transform = '';
+          slot.classList.remove('breathing');
+        }
+        for (const url of chunkBlobs) { if (url) URL.revokeObjectURL(url); }
+        chunkBlobs.length = 0;
+        chunkSlotIndex[0] = -1; chunkSlotIndex[1] = -1;
+        highestLoaded = -1;
+        activeChunkIndex = 0;
+        video = videoSlots[0];
       }
       function useStatic() {
         generation++;
@@ -1139,6 +1285,47 @@
           status.textContent = `Loading · ${(received / 1048576).toFixed(1)} MB`;
         }
       }
+      // Streams one chunk (fetch -> Uint8Array chunks -> Blob -> object URL), same
+      // reader-with-progress pattern the single-file version used.
+      async function fetchChunkBlob(i, token, signal, onProgress) {
+        const response = await fetch(chunkURL(i), { signal });
+        if (!response.ok) throw new Error('Chunk download failed: ' + i);
+        const total = Number(response.headers.get('Content-Length')) || 0;
+        let blob;
+        if (response.body?.getReader) {
+          const reader = response.body.getReader(), parts = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(value); received += value.byteLength;
+            if (onProgress) onProgress(received, total);
+          }
+          blob = new Blob(parts, { type: 'video/mp4' });
+        } else {
+          blob = await response.blob();
+        }
+        if (token !== generation) { const e = new Error('stale'); e.name = 'AbortError'; throw e; }
+        return URL.createObjectURL(blob);
+      }
+      // Background loader: fetches every other chunk strictly in order (current +
+      // next are simply the earliest in that order), one at a time, so a fast
+      // scroll never has to compete with five parallel downloads for bandwidth.
+      async function startChunkLoader(token, skip) {
+        for (let i = 0; i < chunkBounds.length; i++) {
+          if (i === skip || chunkBlobs[i]) { if (chunkBlobs[i]) highestLoaded = Math.max(highestLoaded, i); continue; }
+          if (token !== generation) return;
+          try {
+            const url = await fetchChunkBlob(i, token, controller.signal, null);
+            if (token !== generation) { URL.revokeObjectURL(url); return; }
+            chunkBlobs[i] = url;
+            highestLoaded = Math.max(highestLoaded, i);
+            wake(); // in case the scrub was frozen waiting on exactly this chunk
+          } catch (error) {
+            return;
+          }
+        }
+      }
       async function useMotion() {
         const token = ++generation;
         controller?.abort();
@@ -1165,29 +1352,25 @@
         meter.value = 0; status.textContent = '0%';
         copies.forEach(copy => copy.setAttribute('aria-hidden', 'true'));
         measure();
+        codecKey = codecKey || resolveCodec();
+        // The chunk that must be ready first: 0 when the intro leads into it, or
+        // whichever chunk covers the resumed/target position (e.g. after a
+        // breakpoint resize that re-enters mid-film without replaying the intro).
+        const wantAbsolute = playIntro ? 0 : clamp(resumeTime ?? target, 0, chunkBounds[chunkBounds.length - 1][1] - epsilon);
+        const initialChunk = chunkForTime(wantAbsolute);
         try {
-          const response = await fetch(media === 'portrait' ? 'film_v6_portrait.mp4' : media === 'mobile' ? 'film_v6_mobile.mp4' : 'film_v6.mp4', { signal });
-          if (!response.ok) throw new Error('Film download failed');
-          const total = Number(response.headers.get('Content-Length'));
-          let blob;
-          if (response.body?.getReader) {
-            const reader = response.body.getReader(), chunks = [];
-            let received = 0;
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              chunks.push(value); received += value.byteLength;
-              downloadProgress(received, total);
-            }
-            blob = await new Response(new Blob(chunks, { type: 'video/mp4' })).blob();
-          } else {
-            blob = await response.blob();
-          }
+          const blob = await fetchChunkBlob(initialChunk, token, signal, downloadProgress);
           if (token !== generation) return;
           meter.value = 100; status.textContent = '100%';
-          blobURL = URL.createObjectURL(blob);
-          video.src = blobURL;
+          chunkBlobs[initialChunk] = blob;
+          highestLoaded = Math.max(highestLoaded, initialChunk);
+          activeChunkIndex = initialChunk;
+          chunkSlotIndex[0] = initialChunk; chunkSlotIndex[1] = -1;
+          video = videoSlots[0];
+          video.poster = posterURL(initialChunk);
+          video.src = blob;
           video.load();
+          startChunkLoader(token, initialChunk);
         } catch (error) {
           if (token === generation && error.name !== 'AbortError') useStatic();
         }
@@ -1202,32 +1385,21 @@
       function prepareHandoff() {
         if (!blobPrepared || (automatic && !introStopped) || handoffPending) return;
         handoffPending = true;
-        current = automatic ? stops[0] : clamp(resumeTime ?? target, 0, video.duration - .001);
-        if (Math.abs(video.currentTime - current) > .001) video.currentTime = current;
+        const wantAbsolute = automatic ? stops[0] : (resumeTime ?? target);
+        const [cStart, cEnd] = chunkBounds[activeChunkIndex];
+        current = clamp(wantAbsolute, cStart, cEnd - epsilon);
+        const localTime = current - cStart;
+        if (Math.abs(video.currentTime - localTime) > .001) video.currentTime = localTime;
         else completeHandoff();
       }
       // The blob video must never be shown mid-seek or sitting at t=0 (that was the
       // cause of the flash to a different frame at handoff): wait for the seek to
-      // land AND for the browser to actually paint that frame before revealing it.
-      // requestVideoFrameCallback guarantees a decoded+painted frame; two rAFs are
-      // the standard fallback proxy for "the next paint has happened".
-      function onFramePainted(callback) {
-        let done = false;
-        const finish = () => { if (done) return; done = true; callback(); };
-        if (typeof video.requestVideoFrameCallback === 'function') {
-          video.requestVideoFrameCallback(finish);
-          // Safety net: a paused/backgrounded video can fail to ever fire
-          // requestVideoFrameCallback in some engines/contexts – never let the
-          // handoff hang forever waiting for a paint confirmation that never comes.
-          setTimeout(finish, 180);
-        } else {
-          requestAnimationFrame(() => requestAnimationFrame(finish));
-        }
-      }
+      // land AND for the browser to actually paint that frame before revealing it
+      // (onFramePainted, defined above, is shared with the later chunk swaps).
       function completeHandoff() {
         if (!handoffPending || video.seeking || video.readyState < 2) return;
         const token = generation;
-        onFramePainted(() => { if (token === generation) finalizeHandoff(); });
+        onFramePainted(video, () => { if (token === generation) finalizeHandoff(); });
       }
       function finalizeHandoff() {
         if (!handoffPending) return;
@@ -1267,13 +1439,19 @@
         wake();
       });
       intro.addEventListener('error', () => { if (automatic && mode !== 'static') useStatic(); });
-      video.addEventListener('loadeddata', () => {
-        if (mode === 'static' || !blobURL) return;
+      // These are bound to the slot-0 element itself (not the reassignable `video`
+      // variable), since only the very first chunk load ever needs the intro
+      // handoff; `ready` guards it from re-firing once slot 0 is later reused as a
+      // plain standby buffer for an ordinary chunk swap.
+      videoSlots[0].addEventListener('loadeddata', () => {
+        if (mode === 'static' || ready) return;
         blobPrepared = true;
         prepareHandoff();
       });
-      video.addEventListener('seeked', () => { completeHandoff(); wake(); });
-      video.addEventListener('error', () => { if (mode !== 'static') useStatic(); });
+      videoSlots[0].addEventListener('seeked', () => { completeHandoff(); wake(); });
+      for (const slot of videoSlots) {
+        slot.addEventListener('error', () => { if (mode !== 'static') useStatic(); });
+      }
       $('.first-frame').addEventListener('error', event => { event.target.hidden = true; });
       // Keep wheel, touch and keyboard scrolling locked through the intro and handoff.
       for (const event of ['wheel', 'touchmove', 'keydown']) {
@@ -1293,7 +1471,7 @@
         if (innerWidth === viewportWidth) return;
         const nextMedia = selectMedia();
         const previousProgress = progress;
-        const previousTime = ready ? video.currentTime : resumeTime;
+        const previousTime = ready ? chunkBounds[activeChunkIndex][0] + video.currentTime : resumeTime;
         viewportWidth = innerWidth;
         if (nextMedia !== media) {
           media = nextMedia;
@@ -1353,9 +1531,31 @@
             }
           }
         } catch { /* Inline stop times and pearl coordinates match film v6. */ }
+        try {
+          const response = await fetch('film_chunks/manifest.json');
+          if (response.ok) {
+            const data = await response.json();
+            if (Array.isArray(data.chunks) && data.chunks.length) {
+              const bounds = data.chunks.map(c => [c.start, c.end]);
+              if (bounds.every(([s, e], i) => Number.isFinite(s) && Number.isFinite(e) && e > s && (!i || s === bounds[i - 1][1]))) {
+                chunkBounds = bounds;
+              }
+              chunkManifest = data;
+            }
+          }
+        } catch { /* Inline chunk bounds match film_chunks/manifest.json. */ }
         if (mode === 'static' || reduced.matches) return;
         measure();
       }
+      // QA-only read-only hook (Task G verification); changes nothing about playback.
+      window.__filmDebug = () => ({
+        mode, ready, media, codecKey, activeChunkIndex, highestLoaded, waitingOnChunk,
+        progress, current, target, chunkBounds, holds, timelineEnd, top, height,
+        systemStart, systemEnd, stops,
+        videoCurrentTime: video.currentTime, videoReadyState: video.readyState,
+        chunkBlobsLoaded: chunkBlobs.map(u => !!u)
+      });
+      window.__filmScrollTo = (p) => { scrollTo(0, top + p * height); onScroll(); };
       measure();
       if (!reduced.matches && !location.hash) lockScroll(true);
       restartParticles();
