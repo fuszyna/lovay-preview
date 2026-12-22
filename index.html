@@ -497,7 +497,7 @@
           <img class="stop-image" src="film_v6_stop8.jpg" alt="The pearl approaches the underwater cave.">
           <div class="copy-content"><h2 id="stop8-title">Knowing what to automate is a skill.<br>Knowing what not to automate is experience.</h2></div>
         </article>
-        <article class="copy copy--ai" data-movement="3" data-stop="72.766667" data-img="v6-9" data-chapter="Where I come in" aria-labelledby="stop9-title">
+        <article class="copy copy--ai" data-movement="3" data-stop="73.666667" data-img="v6-9" data-chapter="Where I come in" aria-labelledby="stop9-title">
           <img class="stop-image" src="film_v6_stop9.jpg" alt="The golden pearl rests in the cave.">
           <div class="copy-content"><h2 id="stop9-title">That's where I come in.</h2></div>
         </article>
@@ -659,7 +659,9 @@
       const holds = copies.map((copy, i) => {
         if (i === 7) { systemStart = timelineEnd + 2.8; timelineEnd = systemStart + LOOP_SPAN; systemEnd = timelineEnd; }
         const start = timelineEnd + Number(copy.dataset.movement);
-        timelineEnd = start + (matchMedia('(max-width:600px), (orientation:portrait)').matches ? .56 : .35);
+        // Task J: plateaus lengthened ~50% so momentum scrolling can no longer
+        // fling straight through a text stop without a chance to settle on it.
+        timelineEnd = start + (matchMedia('(max-width:600px), (orientation:portrait)').matches ? .84 : .525);
         return [start, timelineEnd];
       });
       const introEnd = (holds[0][0] + holds[0][1]) / 2;
@@ -674,13 +676,14 @@
       let viewportWidth = innerWidth;
       let controller = null, generation = 0;
 
-      // Task G: film_v6* is split into 8 frame-accurate chunks (1-frame overlap at
+      // Task J: film_v7* is split into 9 frame-accurate chunks (1-frame overlap at
       // each join) so the first scrollable state only needs chunk 0, not the whole
-      // film. Inline defaults mirror film_chunks/manifest.json (24fps, frames
-      // 0/230/351/712/832/1168/1444/1564/1747); the manifest can override them.
+      // film. Inline defaults mirror film_chunks_v7/manifest.json (24fps, frames
+      // 0/230/351/712/832/1000/1168/1444/1564/1769); the manifest can override them.
       let chunkBounds = [
         [0, 9.5833333], [9.5833333, 14.625], [14.625, 29.6666667], [29.6666667, 34.6666667],
-        [34.6666667, 48.6666667], [48.6666667, 60.1666667], [60.1666667, 65.1666667], [65.1666667, 72.7916667]
+        [34.6666667, 41.6666667], [41.6666667, 48.6666667], [48.6666667, 60.1666667],
+        [60.1666667, 65.1666667], [65.1666667, 73.7083333]
       ];
       let codecKey = null; // 'av1' | 'hevc' | 'h264', resolved once from canPlayType
       let chunkManifest = null;
@@ -698,10 +701,10 @@
       };
       function posterURL(i) {
         const portrait = media === 'portrait';
-        return `film_chunks/poster_${portrait ? 'port' : 'land'}_c${i + 1}.webp?v=1797893260`;
+        return `film_chunks_v7/poster_${portrait ? 'port' : 'land'}_c${i + 1}.webp?v=1797893260`;
       }
       function chunkURL(i) {
-        return `film_chunks/${media}_c${i + 1}_${codecKey}.mp4`;
+        return `film_chunks_v7/${media}_c${i + 1}_${codecKey}.mp4`;
       }
       function resolveCodec() {
         const probe = document.createElement('video');
@@ -843,24 +846,25 @@
  });
  // Snap-like paging: one wheel tick / trackpad swipe = exactly one card, while
  // the loop section is on screen; outside it, scrolling behaves as usual.
- // The lock is released only once the wheel has gone quiet for a beat — a long
- // trackpad swipe keeps firing wheel events through its momentum/inertia tail,
- // and a fixed timer from the FIRST event would let that tail sneak through as
- // a second, unwanted step; resetting the timer on every event (so it only
- // fires once the gesture truly ends) keeps one swipe = one card regardless of
- // how long its momentum lasts.
- let wheelLock=false, wheelQuietTimer=null;
+ // Task J fix: the lock used to be re-armed by EVERY wheel event (a fresh 300ms
+ // quiet-timer each time), so a trackpad's long, never-quite-silent momentum
+ // tail could hold the lock indefinitely — the page then looked "stuck" until
+ // the next physical mouse/trackpad touch produced a gap long enough to go
+ // quiet. The lock must always let go on its own: it is released by a single
+ // fixed timer armed once, when the lock is first taken, and never renewed by
+ // later events in the same gesture.
+ let wheelLock=false, wheelReleaseTimer=null;
  function inLoopRange(){return progress>=systemStart-.02&&progress<=systemEnd+.02}
  addEventListener('wheel',event=>{
   if(mode==='static'||reduced.matches||root.classList.contains('scroll-locked'))return;
   if(!inLoopRange())return;
   event.preventDefault();
-  clearTimeout(wheelQuietTimer);
-  wheelQuietTimer=setTimeout(()=>{wheelLock=false;},300);
   if(wheelLock)return;
   const dir=event.deltaY>0?1:event.deltaY<0?-1:0;
   if(!dir)return;
   wheelLock=true;
+  clearTimeout(wheelReleaseTimer);
+  wheelReleaseTimer=setTimeout(()=>{wheelLock=false;},400);
   step(dir);
  },{passive:false});
  let touchStart=null;
@@ -1427,6 +1431,12 @@
           const blob = await fetchChunkBlob(initialChunk, token, signal, downloadProgress);
           if (token !== generation) return;
           meter.value = 100; status.textContent = '100%';
+          // Task J: the charge strip is only meant to show while actually waiting
+          // on data. Once the needed chunk has finished downloading there is
+          // nothing left to wait for, so hide it right away instead of leaving a
+          // "100%" gold bar sitting under the intro until the intro also happens
+          // to finish playing.
+          loader.hidden = true;
           chunkBlobs[initialChunk] = blob;
           highestLoaded = Math.max(highestLoaded, initialChunk);
           activeChunkIndex = initialChunk;
@@ -1525,9 +1535,34 @@
       $('.skip').addEventListener('click', event => {
         if (root.classList.contains('scroll-locked')) event.preventDefault();
       });
+      // Task J: momentum-resistant text stops. A fast wheel/touch fling can carry
+      // scroll straight through a plateau (even a lengthened one) without ever
+      // resting inside it. Rather than fight the browser's native momentum, we
+      // wait for it to actually end (no 'scroll' events for a quiet beat) and
+      // then check where it landed: if that's inside or just short of/past a
+      // plateau, ease the scroll position back to that plateau's exact centre
+      // so the stop always reads cleanly. A deliberate, continuing scroll
+      // simply produces more 'scroll' events, which keep deferring the check,
+      // so this never fights an intentional, ongoing scroll.
+      let momentumQuietTimer = null;
+      function magnetToPlateau() {
+        if (mode !== 'scroll' || !ready || automatic || reduced.matches) return;
+        if (progress >= systemStart - .02 && progress <= systemEnd + .02) return; // loop pages itself
+        for (const [start, end] of holds) {
+          const span = end - start, margin = span * .35;
+          if (progress >= start - margin && progress <= end + margin) {
+            const center = (start + end) / 2;
+            const targetTop = top + center * height;
+            if (Math.abs(scrollY - targetTop) > 1) window.scrollTo({ top: targetTop, behavior: 'smooth' });
+            return;
+          }
+        }
+      }
       addEventListener('scroll', () => {
         if (introFinished && !automatic && Math.abs(scrollY - (top + introEnd * height)) > 2) hintDismissed = true;
         onScroll();
+        clearTimeout(momentumQuietTimer);
+        momentumQuietTimer = setTimeout(magnetToPlateau, 320);
       }, { passive: true });
       function resizeMedia() {
         // Mobile Safari fires 'resize' when the URL bar collapses/expands (height-only change).
@@ -1577,7 +1612,7 @@
         measure();
         useMotion();
         try {
-          const response = await fetch('film_v6_segments.json');
+          const response = await fetch('film_v7_segments.json');
           if (response.ok) {
             const data = await response.json();
             if (Number.isFinite(data.loop_stop)) loopStop = data.loop_stop;
@@ -1597,7 +1632,7 @@
           }
         } catch { /* Inline stop times and pearl coordinates match film v6. */ }
         try {
-          const response = await fetch('film_chunks/manifest.json');
+          const response = await fetch('film_chunks_v7/manifest.json');
           if (response.ok) {
             const data = await response.json();
             if (Array.isArray(data.chunks) && data.chunks.length) {
@@ -1608,7 +1643,7 @@
               chunkManifest = data;
             }
           }
-        } catch { /* Inline chunk bounds match film_chunks/manifest.json. */ }
+        } catch { /* Inline chunk bounds match film_chunks_v7/manifest.json. */ }
         if (mode === 'static' || reduced.matches) return;
         measure();
       }

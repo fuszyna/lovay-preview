@@ -1,0 +1,67 @@
+{
+  "stops": [
+    9.57,
+    14.62,
+    29.66,
+    34.66,
+    40.66,
+    44.66,
+    48.66,
+    65.1666666667,
+    73.6666666667
+  ],
+  "cut_time": 48.6666666667,
+  "cut_frame": 1168,
+  "loop_stop": 60.1666666667,
+  "duration": 73.75,
+  "logo_hold_until": 1.0,
+  "final_pearl": {
+    "desktop": {
+      "x": 0.682,
+      "y": 0.7007,
+      "diam_frac_of_width": 0.0439
+    },
+    "mobile": {
+      "x": 0.682,
+      "y": 0.7007
+    },
+    "portrait": {
+      "x": 0.892,
+      "y": 0.6815,
+      "diam_frac_of_width": 0.14
+    }
+  },
+  "task_reference_final_pearl": {
+    "desktop": {
+      "x": 0.642,
+      "y": 0.723
+    },
+    "mobile": {
+      "x": 0.642,
+      "y": 0.723
+    },
+    "portrait": {
+      "x": 0.74,
+      "y": 0.725
+    }
+  },
+  "final_pearl_note": "Unchanged from film_v6_segments.json (TASK J): same final frame of the transition, only its timestamp shifted.",
+  "transition_stops": [
+    {
+      "id": "loop4d",
+      "offset": 11.5,
+      "time": 60.1666666667
+    },
+    {
+      "id": "knowing",
+      "offset": 16.5,
+      "time": 65.1666666667
+    },
+    {
+      "id": "closing_and_logo",
+      "offset": 25.0,
+      "time": 73.6666666667
+    }
+  ],
+  "v7_note": "TASK J: built from film_v6 (0 -> cut_time) + V_atvezetes_v7(.mp4/_portrait.mp4). Only the ~18.9s-and-later part of the transition changed vs v6 (a slow-down replacing the old cross-dissolve at the pit, +0.9s / +22 frames); points at or after offset 18.9 within the transition are shifted +0.9s. loop4d (11.5) and knowing (16.5) are before that boundary and unchanged; closing_and_logo (24.1 -> 25.0) is after it."
+}
