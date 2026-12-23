@@ -46,13 +46,17 @@
       background: radial-gradient(ellipse 70% 62% at 23% 50%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.44) 46%, transparent 78%); }
     html.static .stop6-shade { display: none; }
     .topbar { position:fixed; z-index:10; top:0; left:0; right:0; padding:20px max(20px, 5vw); text-align:right; pointer-events:none; }
-    .topbar nav { display:flex; justify-content:flex-end; gap:8px; }
-    .topbar::before { content:''; position:absolute; z-index:-1; inset:0 0 -36px; background:linear-gradient(#052d2cf2 0%, #052d2cb8 55%, #052d2c00 100%); pointer-events:none; }
-    .topbar a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border:1px solid #fbd7a380; border-radius:999px; background:rgba(5,45,44,.75); color:#fff8eb; font:500 15px/1.2 'Inter Tight',sans-serif; pointer-events:auto; }
-    .skip { position:fixed; z-index:10; left:50%; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 24px; border:1px solid #fbd7a380; border-radius:999px; background:rgba(5,45,44,.9); color:#fff8eb; font:500 15px/1.2 'Inter Tight',sans-serif; white-space:nowrap; animation:skip-pulse 2.8s ease-in-out infinite; }
-    @keyframes skip-pulse { 0%, 100% { transform:translateX(-50%) scale(1); box-shadow:0 0 0 0 #fbd7a300; } 50% { transform:translateX(-50%) scale(1.03); box-shadow:0 0 18px 4px #fbd7a333; } }
+    .topbar nav { display:flex; justify-content:flex-end; gap:30px; }
+    /* Task M: a long eased scrim, so the plain menu stays legible without showing a band. */
+    .topbar::before { content:''; position:absolute; z-index:-1; inset:0 0 -76px; background:linear-gradient(#031f20f0 0%, #031f20e0 28%, #031f20a8 43%, #031f2066 57%, #031f2030 71%, #031f200e 85%, #031f2000 100%); pointer-events:none; }
+    .topbar a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:10px 2px; color:#fff; font:500 15px/1.2 'Inter Tight',sans-serif; letter-spacing:.06em; text-shadow:0 1px 2px #000a, 0 0 14px #021a1ccc; white-space:nowrap; pointer-events:auto; }
+    @media (hover:hover) { .topbar a:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:8px; } }
+    .skip { position:fixed; z-index:10; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 24px; border:1px solid #fff8eb38; border-radius:999px; background:rgba(5,45,44,.45); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#fff8eb; font:500 15px/1.2 'Inter Tight',sans-serif; text-shadow:0 1px 3px #000c; white-space:nowrap; animation:skip-pulse 2.4s ease-in-out infinite; transition:opacity .3s ease, visibility 0s; }
+    .skip.is-gone { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .3s ease, visibility 0s .3s; }
+    @keyframes skip-pulse { 0%, 100% { transform:translateX(-50%) scale(1); box-shadow:0 0 0 0 #fff8eb00; } 50% { transform:translateX(-50%) scale(1.06); box-shadow:0 0 22px 6px #fff8eb4d; } }
     @media (prefers-reduced-motion: reduce) { .skip { animation:none; } }
-    .topbar a:focus-visible, .skip:focus-visible { outline:3px solid #fbd7a3; outline-offset:3px; }
+    .topbar a:focus-visible { outline:none; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:8px; text-decoration-color:#fbd7a3; }
+    .skip:focus-visible { outline:3px solid #fbd7a3; outline-offset:3px; }
     [id] { scroll-margin-top:90px; }
     .logo { position: absolute; font-family: 'Source Serif 4', serif; font-size: clamp(72px, 14vw, 220px); font-weight: 300; line-height: 1; letter-spacing: -.055em; white-space: nowrap; pointer-events: none; }
     .baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
@@ -76,14 +80,15 @@
     }
     @media (max-width:767px) {
       .topbar { padding:12px 20px; }
-      .topbar nav { gap:5px; flex-wrap:nowrap; }
-      .topbar a { padding:10px 11px; font-size:14px; white-space:nowrap; }
+      .topbar nav { gap:clamp(12px, 5vw, 24px); flex-wrap:nowrap; }
+      .topbar a { font-size:14px; letter-spacing:.04em; }
       .skip { font-size:14px; }
       [id] { scroll-margin-top:76px; }
     }
     @media (max-width:359px) {
-      .topbar a { padding-inline:8px; }
-      .topbar nav { gap:4px; }
+      .topbar { padding-inline:16px; }
+      .topbar a { letter-spacing:.02em; }
+      .topbar nav { gap:12px; }
     }
     html.portrait .copy { top: auto; bottom: calc(110px + env(safe-area-inset-bottom, 0px)); left: 0; width: 100%; max-width: none; transform: none; padding: 20px; }
     html.portrait .copy h2 { font-size: clamp(26px, 7vw, 34px); }
@@ -133,7 +138,7 @@
     html.portrait .copy h2 { font-size: clamp(30px, 8.2vw, 40px); }
     html.portrait .copy p { font-size: clamp(17.5px, 4.7vw, 19px); }
     html.portrait .shade { background: radial-gradient(ellipse at 50% 75%, #0008, transparent 80%), linear-gradient(0deg, #01131566, transparent 85%); }
-    .hint { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 12px; letter-spacing: .2em; transition: opacity .3s ease; }
+    .hint { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); font-size: 12px; letter-spacing: .2em; transition: opacity .3s ease; }
     .hint span { display: inline-block; animation: hint-pulse 1.6s ease-in-out infinite; }
     @keyframes hint-pulse { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
     .video { transition: transform 1.4s ease-in-out; }
@@ -1009,8 +1014,21 @@
         if (i === copies.length - 1) return Math.min(entering, 1 - ease(((p - start) / (end - start) - .35) / .25));
         return Math.min(entering, leaving);
       }
+      // Task M: the skip button lives until the pearl leaves the second stop
+      // ("It starts with understanding...") for the light beam.
+      function setSkip(visible) {
+        const skip = $('.skip');
+        skip.classList.toggle('is-gone', !visible);
+        skip.tabIndex = visible ? 0 : -1;
+        if (!visible && document.activeElement === skip) skip.blur();
+      }
+      function updateSkip() {
+        setSkip(mode === 'static'
+          ? copies[2].getBoundingClientRect().top > innerHeight / 2
+          : (scrollY - top) / height <= holds[1][1] + .03);
+      }
       function onScroll() {
-        $('.skip').hidden = $('#tovabb').getBoundingClientRect().top <= innerHeight;
+        updateSkip();
         if (pendingMeasure && mode !== 'static' && (scrollY - top) / height < timelineEnd) measure();
         if (mode === 'static') {
           const middle = innerHeight / 2;
