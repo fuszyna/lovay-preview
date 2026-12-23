@@ -220,10 +220,17 @@
     .dixie-section h2, .continuation h2, .contact-section h2 { font-weight:400; }
     .section-inner { max-width:1000px; margin:0 auto; }
     .section-label { margin:0 0 28px; font-size:14px; color:#fbd7a3; }
-    .brand-logos { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:48px 24px; }
-    .brand-logos li { min-width:0; display:flex; align-items:center; justify-content:center; }
-    .brand-logos img { display:block; width:var(--w); max-width:100%; height:auto; filter:grayscale(1); opacity:.85; }
-    .work-strip .section-label { text-align:center; font-family:'Inter Tight',sans-serif; font-weight:400; font-size:14px; letter-spacing:0; }
+    /* Task N: one slowly drifting, draggable logo row across the full width. */
+    .work-strip { padding:56px 0; }
+    .brand-marquee { position:relative; margin-top:28px; cursor:grab; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .brand-marquee.is-dragging { cursor:grabbing; }
+    .brand-marquee:focus-visible { outline:2px solid #fbd7a3; outline-offset:-2px; }
+    .brand-window { overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    .brand-track { display:flex; width:max-content; will-change:transform; }
+    .brand-logos { flex:0 0 auto; list-style:none; margin:0; padding:0 72px 0 0; height:122px; display:flex; align-items:center; gap:72px; }
+    .brand-logos li { flex:0 0 var(--w); }
+    .brand-logos img { display:block; width:100%; height:auto; filter:grayscale(1); opacity:.85; -webkit-user-drag:none; }
+    .work-strip .section-label { margin:0; padding:0 20px; text-align:center; font-family:'Inter Tight',sans-serif; font-weight:400; font-size:14px; letter-spacing:0; }
     .dixie-section { background:#062523; }
     .dixie-subtitle { color:#fbd7a3; font-style:italic; font-size:24px; }
     .dixie-section .section-inner { max-width:1120px; }
@@ -235,9 +242,12 @@
     .contact-section { text-align:center; min-height:60vh; }
     .contact-link { display:inline-flex; align-items:center; min-height:44px; margin-top:28px; padding:14px 24px; border-radius:999px; background:#fbd7a3; color:#052d2c; }
     @media(max-width:767px) {
-      .brand-logos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 20px; }
-      .brand-logos img { width:calc(var(--w) * .7); }
-      .work-strip, .dixie-section, .contact-section { padding:80px 20px; }
+      .brand-marquee { margin-top:20px; }
+      .brand-window { -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+      .brand-logos { padding-right:36px; gap:36px; height:88px; }
+      .brand-logos li { flex-basis:calc(var(--w) * .7); }
+      .dixie-section, .contact-section { padding:80px 20px; }
+      .work-strip { padding:44px 0; }
     }
 
     /* Task E: the Three ways to work together offer section. */
@@ -312,6 +322,14 @@
     .offer-submit { display: inline-flex; align-items: center; margin-top: 8px; font: 500 15px/1 'Inter Tight', sans-serif; padding: 13px 22px; border-radius: 99px; border: 0; background: #0b3330; color: #fff9eb; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .offer-submit:focus-visible { outline: 2px solid #082925; outline-offset: 2px; }
     #offer-modal-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .offer-submit:disabled { opacity: .65; cursor: default; }
+    .offer-field [aria-invalid="true"] { border-color: #9b2c1f; }
+    .offer-error { margin: -10px 0 16px; font-size: 13px; line-height: 1.4; color: #9b2c1f; }
+    .offer-fail { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #9b2c1f; }
+    .offer-fail:empty { display: none; }
+    .offer-fail a { text-decoration: underline; }
+    .offer-privacy { margin: 14px 0 0; font-size: 12px; line-height: 1.5; opacity: .75; }
+    .offer-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .offer-thanks { text-align: center; padding: 20px 0 6px; margin: auto 0; }
     .offer-thanks p { font-size: 17px; line-height: 1.5; }
     @media (max-width: 600px) {
@@ -501,9 +519,9 @@
       </div>
     </section>
     <section class="work-strip" id="work" aria-labelledby="work-title">
-      <div class="section-inner">
-        <h2 class="section-label" id="work-title">Brands I've worked with</h2>
-        <ul class="brand-logos"></ul>
+      <h2 class="section-label" id="work-title">Brands I've worked with</h2>
+      <div class="brand-marquee" tabindex="0" role="group" aria-label="Brand logos. Use the left and right arrow keys to scroll.">
+        <div class="brand-window"><div class="brand-track"><ul class="brand-logos"></ul></div></div>
       </div>
     </section>
     <section class="dixie-section" id="dixie" aria-labelledby="dixie-title">
@@ -775,11 +793,131 @@
       $('.brand-logos').replaceChildren(...brands.map(([file, alt, width, height]) => {
         const item = document.createElement('li'), image = document.createElement('img');
         image.loading = 'lazy'; image.width = width; image.height = height; image.alt = alt;
-        image.style.setProperty('--w', `${width}px`);
+        item.style.setProperty('--w', `${width}px`);
+        image.draggable = false;
         image.src = `logos/${file}.webp`;
         item.append(image);
         return item;
       }));
+
+      // Task N: the logo row. Position is our own (transform), so it can loop
+      // forever in both directions; the page itself never moves sideways.
+      (() => {
+        const marquee = $('.brand-marquee'), track = $('.brand-track'), list = $('.brand-logos');
+        const SPEED = 30, RESUME = 1500;
+        let x = 0, setWidth = 0, speed = 0, momentum = 0, released = -RESUME;
+        let pointer = null, hover = false, visible = false, raf = 0, last = 0;
+        const draw = () => {
+          if (!setWidth) return;
+          x = ((x % setWidth) + setWidth) % setWidth;
+          track.style.transform = `translate3d(${-x}px,0,0)`;
+        };
+        function layout() {
+          const width = list.getBoundingClientRect().width;
+          if (!width) return;
+          if (setWidth) x *= width / setWidth;
+          setWidth = width;
+          const needed = Math.ceil(root.clientWidth / width) + 1;
+          while (track.children.length < needed) {
+            const copy = list.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            copy.querySelectorAll('img').forEach(image => { image.alt = ''; image.draggable = false; });
+            track.append(copy);
+          }
+          draw();
+        }
+        function step(now) {
+          raf = 0;
+          const dt = last ? Math.min(now - last, 50) / 1000 : 0;
+          last = now;
+          if (!pointer) {
+            if (momentum) {
+              x += momentum * dt;
+              momentum *= Math.exp(-3.2 * dt);
+              if (Math.abs(momentum) < 8) momentum = 0;
+              speed = 0;
+            } else if (reduced.matches || performance.now() - released < RESUME) {
+              speed = 0;
+            } else {
+              const rest = hover || marquee.matches(':focus-visible');
+              speed += ((rest ? 0 : SPEED) - speed) * (1 - Math.exp(-dt / (rest ? .25 : .5)));
+              x += speed * dt;
+            }
+          }
+          draw();
+          run();
+        }
+        function run() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(step); }
+        function stop() { cancelAnimationFrame(raf); raf = 0; last = 0; }
+        marquee.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || pointer) return;
+          if (event.pointerType === 'mouse') event.preventDefault();
+          momentum = 0; speed = 0;
+          pointer = { id:event.pointerId, x:event.clientX, y:event.clientY, last:event.clientX, drag:false, samples:[[event.timeStamp, event.clientX]] };
+        });
+        addEventListener('pointermove', event => {
+          if (!pointer || event.pointerId !== pointer.id) return;
+          if (!pointer.drag) {
+            const dx = Math.abs(event.clientX - pointer.x), dy = Math.abs(event.clientY - pointer.y);
+            if (Math.max(dx, dy) < 6 || dy >= dx) return;
+            pointer.drag = true;
+            try { marquee.setPointerCapture(pointer.id); } catch { /* pointer already gone */ }
+            marquee.classList.add('is-dragging');
+          }
+          x -= event.clientX - pointer.last;
+          pointer.last = event.clientX;
+          pointer.samples.push([event.timeStamp, event.clientX]);
+          if (pointer.samples.length > 8) pointer.samples.shift();
+          draw();
+        });
+        function release(event) {
+          if (!pointer || event.pointerId !== pointer.id) return;
+          if (event.type === 'pointerup') {
+            released = performance.now();
+            const recent = pointer.samples.filter(([time]) => event.timeStamp - time < 120);
+            if (pointer.drag && recent.length > 1) {
+              const [t0, x0] = recent[0], [t1, x1] = recent.at(-1);
+              if (t1 > t0) momentum = clamp(-(x1 - x0) / (t1 - t0) * 1000, -2500, 2500);
+            }
+          } else if (pointer.drag) released = performance.now();
+          // A vertical page scroll that started here cancels without any pause.
+          pointer = null;
+          marquee.classList.remove('is-dragging');
+        }
+        addEventListener('pointerup', release);
+        addEventListener('pointercancel', release);
+        marquee.addEventListener('wheel', event => {
+          const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+          if (!delta || (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY))) return;
+          event.preventDefault();
+          x += delta * (event.deltaMode === 1 ? 16 : 1);
+          momentum = 0; speed = 0; released = performance.now();
+          draw();
+        }, { passive:false });
+        marquee.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          momentum = (event.key === 'ArrowRight' ? 1 : -1) * 520;
+          released = performance.now();
+        });
+        marquee.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hover = true; });
+        marquee.addEventListener('pointerleave', () => { hover = false; });
+        new ResizeObserver(layout).observe(marquee);
+        // Copies slide in from outside the screen, so fetch every logo ahead of time.
+        const preload = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          track.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+          preload.disconnect();
+        }, { rootMargin:'900px 0px' });
+        preload.observe(marquee);
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) run(); else stop();
+        }).observe(marquee);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else run(); });
+        // QA-only read-only view of the row.
+        window.__marquee = () => ({ x, setWidth, speed, momentum, running:raf !== 0 });
+      })();
 
       const pearl = $('.loading-pearl'), canvas = $('.particles'), ctx = canvas.getContext('2d');
       const particles = Array.from({ length: 40 }, () => ({
@@ -1627,9 +1765,19 @@
       const closeBtn = document.getElementById('offer-modal-close');
       let lastFocused = null;
 
-      // Where the forms submit to is decided later (Formspree/Tally/e-mail); until
-      // then every submission just logs and shows the thank-you state.
+      // Google Apps Script web app URL (see urlap/). While empty, sending shows the
+      // failure message with the e-mail address: nothing is ever silently lost.
       const SUBMIT_ENDPOINT = '';
+      // Data-protection sentence under the send button; hidden while empty.
+      const privacyNote = '';
+      const SEND_TIMEOUT = 15000;
+      const AUTOCOMPLETE = { name:'name', email:'email', brand:'organization', website:'url' };
+      // Same limits and e-mail rule as urlap/Code.gs, so the visitor sees the field
+      // message instead of a rejected submission.
+      const MAX_LENGTH = { name:200, brand:200, email:254 };
+      const maxLength = field => MAX_LENGTH[field.name] || (field.type === 'textarea' ? 4000 : 500);
+      const EMAIL_PATTERN = /^[^\s@<>(),;:"\\\[\]]+@[^\s@<>(),;:"\\\[\]]+\.[^\s@<>(),;:"\\\[\]]{2,}$/;
+      const FAILURE = 'Something went wrong and your message wasn\'t sent. Please try again, or write to me at <a href="mailto:hello@bylovay.com">hello@bylovay.com</a>.';
 
       const forms = {
         pilot: {
@@ -1679,28 +1827,106 @@
       function fieldHTML(field, formId) {
         const id = `${formId}-${field.name}`;
         const req = field.required ? ' required' : '';
+        const auto = AUTOCOMPLETE[field.name] ? ` autocomplete="${AUTOCOMPLETE[field.name]}"` : '';
+        const max = ` maxlength="${maxLength(field)}"`;
         let control;
-        if (field.type === 'textarea') control = `<textarea id="${id}" name="${field.name}"${req}></textarea>`;
+        if (field.type === 'textarea') control = `<textarea id="${id}" name="${field.name}"${max}${req}></textarea>`;
         else if (field.type === 'select') control = `<select id="${id}" name="${field.name}"${req}><option value="" disabled selected>Choose…</option>${field.options.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`;
-        else control = `<input id="${id}" name="${field.name}" type="${field.type}"${req}>`;
-        return `<label class="offer-field" for="${id}"><span>${field.label}</span>${control}</label>`;
+        else control = `<input id="${id}" name="${field.name}" type="${field.type}"${max}${auto}${req}>`;
+        return `<label class="offer-field" for="${id}"><span>${field.label}</span>${control}</label><p class="offer-error" id="${id}-error" hidden></p>`;
+      }
+
+      function problemWith(control) {
+        const value = control.value.trim();
+        if (control.required && !value) return 'Please fill in this field.';
+        if (control.maxLength > 0 && control.value.length > control.maxLength) return `Please keep this under ${control.maxLength} characters.`;
+        if (control.type === 'email' && value && !EMAIL_PATTERN.test(value)) return 'Please enter a valid email address.';
+        return '';
+      }
+
+      function showProblem(control, message) {
+        const note = document.getElementById(`${control.id}-error`);
+        if (!note) return;
+        note.textContent = message;
+        note.hidden = !message;
+        if (message) {
+          control.setAttribute('aria-invalid', 'true');
+          control.setAttribute('aria-describedby', note.id);
+        } else {
+          control.removeAttribute('aria-invalid');
+          control.removeAttribute('aria-describedby');
+        }
+      }
+
+      function newId() {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        // Plain-http previews have no randomUUID; build the same v4 shape.
+        return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+          (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+      }
+
+      // Resolves only for an explicit { ok: true }. text/plain avoids a CORS preflight.
+      async function send(data) {
+        if (!SUBMIT_ENDPOINT) throw new Error('No endpoint');
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), SEND_TIMEOUT);
+        try {
+          const response = await fetch(SUBMIT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: abort.signal });
+          if (!response.ok || (await response.json())?.ok !== true) throw new Error('Not accepted');
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       function bindSubmit(formEl, key, form) {
-        formEl.addEventListener('submit', event => {
+        // An unchanged resend keeps its id (the script drops duplicates); an edited
+        // one gets a new id, or the new version would be dropped.
+        let id = '', attempted = '';
+        const button = formEl.querySelector('.offer-submit');
+        const failure = formEl.querySelector('.offer-fail');
+        let sending = false;
+        formEl.addEventListener('input', event => {
+          const control = event.target;
+          if (control.getAttribute('aria-invalid')) showProblem(control, problemWith(control));
+        });
+        formEl.addEventListener('submit', async event => {
           event.preventDefault();
+          if (sending) return;
+          let first = null;
+          form.fields.forEach(field => {
+            const control = formEl.elements.namedItem(field.name);
+            const message = problemWith(control);
+            showProblem(control, message);
+            if (message) first ||= control;
+          });
+          if (first) { first.focus(); return; }
+          sending = true;
+          button.disabled = true;
+          button.textContent = 'Sending…';
+          failure.textContent = '';
           const data = Object.fromEntries(new FormData(formEl).entries());
-          data._form = key;
-          if (SUBMIT_ENDPOINT) {
-            fetch(SUBMIT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+          Object.assign(data, { _form: key, _hp: data._hp || '', _page: location.origin + location.pathname });
+          const content = JSON.stringify(data);
+          if (content !== attempted) { id = newId(); attempted = content; }
+          data._id = id;
+          try {
+            await send(data);
+          } catch {
+            sending = false;
+            button.disabled = false;
+            button.textContent = form.submitLabel;
+            failure.innerHTML = FAILURE;
+            failure.scrollIntoView({ block: 'nearest' });
+            return;
           }
-          console.info('[offer] form submission', data);
+          if (!formEl.isConnected) return; // closed or reopened meanwhile
           modalBody.innerHTML = `
             <div class="offer-thanks">
               <div class="offer-modal-kicker">${form.kicker}</div>
               <h3 id="offer-modal-title">Thank you</h3>
               <p>Thank you – I'll get back to you within two working days.</p>
             </div>`;
+          closeBtn.focus();
         });
       }
 
@@ -1715,8 +1941,14 @@
           ${form.intro ? `<p class="offer-modal-intro">${form.intro}</p>` : ''}
           <form id="${formId}" novalidate>
             ${form.fields.map(f => fieldHTML(f, formId)).join('')}
+            <div class="offer-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+            <div class="offer-fail" role="alert"></div>
             <button type="submit" class="offer-submit">${form.submitLabel}</button>
+            <p class="offer-privacy" hidden></p>
           </form>`;
+        const note = modalBody.querySelector('.offer-privacy');
+        note.textContent = privacyNote;
+        note.hidden = !privacyNote;
         bindSubmit(document.getElementById(formId), key, form);
         overlay.hidden = false;
         document.documentElement.classList.add('offer-modal-open');
@@ -1741,7 +1973,7 @@
         if (event.key === 'Escape') { closeModal(); return; }
         if (event.key !== 'Tab') return;
         const focusable = [...modal.querySelectorAll('button, input, select, textarea, a[href]')]
-          .filter(el => !el.disabled && el.getClientRects().length);
+          .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
         if (!focusable.length) return;
         const firstEl = focusable[0], lastEl = focusable[focusable.length - 1];
         if (event.shiftKey && document.activeElement === firstEl) { event.preventDefault(); lastEl.focus(); }
