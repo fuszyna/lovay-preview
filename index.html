@@ -159,7 +159,21 @@
     .heartbeat.active::before { animation-play-state: running; }
     @keyframes heartbeat { 0%, 42%, 100% { transform: scale(.75); opacity: .15; } 10% { transform: scale(1.15); opacity: 1; } 20% { transform: scale(.85); opacity: .3; } 29% { transform: scale(1); opacity: .8; } }
     .continuation h2 { font-size: clamp(28px, 3vw, 40px); }
-    .portrait-placeholder { width: min(100%, 300px); aspect-ratio: 3 / 4; border: 1px solid var(--cream); display: grid; place-items: center; margin: 36px auto 0; font-size: 14px; }
+    .continuation { display: flex; align-items: center; justify-content: center; }
+    .about { display: grid; grid-template-columns: 220px minmax(0, 580px); column-gap: clamp(40px, 5vw, 72px); align-items: start; text-align: left; }
+    .about h2 { grid-column: 2; }
+    .about-portrait { grid-column: 1; grid-row: 1 / span 2; display: block; width: 220px; height: auto; margin-top: 8px; border-radius: 18px; }
+    .about-copy { grid-column: 2; }
+    .about-copy p { margin: 0 0 18px; font-size: 17px; line-height: 1.65; }
+    .about-copy .about-hello { margin: 14px 0 28px; font-style: italic; font-size: 24px; line-height: 1.35; color: #fbd7a3; }
+    .about-copy .about-close { margin: 30px 0 0; }
+    .about-close span { display: block; margin-top: 8px; font: 400 30px/1.2 'Source Serif 4', serif; color: #fff9eb; }
+    @media (max-width: 767px) {
+      .about { display: block; width: 100%; max-width: 520px; }
+      .about-portrait { width: 170px; margin: 28px 0 0; }
+      .about-copy .about-hello { margin-top: 24px; font-size: 21px; }
+      .about-close span { font-size: 26px; }
+    }
 
     html.static .system-dim, html.static .heartbeat, html.static .end-fade { display: none; }
     /* Task A: keep the streamed intro visible until the blob frame is decoded. */
@@ -370,7 +384,6 @@
   <header class="topbar">
     <nav aria-label="Main navigation">
       <a href="#strategy">My strategy</a>
-      <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -569,9 +582,19 @@
       </div>
     </section>
     <section class="continuation" id="about" aria-labelledby="continuation-title">
-      <h2 id="continuation-title">The human behind lovay.</h2>
-      <div class="portrait-placeholder">portrait – coming soon</div>
-      <p>Bio and ‘Why work with me’ – coming soon.</p>
+      <div class="about">
+        <h2 id="continuation-title">The human behind lovay.</h2>
+        <img class="about-portrait" src="portrait.webp" width="480" height="480" loading="lazy" decoding="async" alt="Portrait of Fruzsi, founder of lovay.">
+        <div class="about-copy">
+          <p class="about-hello">Hi, I'm Fruzsi. I'm not a fan of introductions.</p>
+          <p>They only go one way. I tell you something about myself, you decide whether to believe it, and we still haven't met.</p>
+          <p>They also come with labels, and I've never got on well with those. I've been a journalist, an editor-in-chief and a Digital Account Director at a PR agency. In 2024 I went my own way.</p>
+          <p>One thing has stayed the same: I like to move when everyone else is standing still, and stop to think when everyone else is rushing.</p>
+          <p>Right now, everyone is rushing to AI. So I took the time to work out what it's good for, and built my own system around it. It makes the work faster. Knowing what's worth saying is still my job.</p>
+          <p>Today I work with consumer brands on strategy, content, creative and campaigns.</p>
+          <p class="about-close">But so far, this has only been me talking. <span>Tell me about your brand.</span></p>
+        </div>
+      </div>
     </section>
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Let's talk.</h2>
