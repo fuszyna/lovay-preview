@@ -392,6 +392,7 @@
       .offer-modal .offer-thanks h3 { font-size: 30px; }
     }
     html.offer-modal-open { overflow: hidden; }
+    @media (max-width: 340px) { .positioning, .positioning * { font-size: 18px !important; } }
   </style>
 </head>
 <body>
@@ -667,13 +668,13 @@
         root.classList.toggle('portrait', portrait);
         const prefix = portrait ? 'pstop' : 'stop';
         $('.first-frame').hidden = false;
-        $('.first-frame').src = `${prefix}0.jpg?v=1797893260`;
-        video.poster = `${prefix}0.jpg?v=1797893260`;
+        $('.first-frame').src = `${prefix}0.jpg?v=1798237000`;
+        video.poster = `${prefix}0.jpg?v=1798237000`;
         copies.forEach(copy => {
           const key = copy.dataset.img;
           copy.querySelector('.stop-image').src = key.startsWith('v6-')
             ? `film_v6_${prefix}${key.slice(3)}.jpg`
-            : `${prefix}${key}.jpg?v=1797893260`;
+            : `${prefix}${key}.jpg?v=1798237000`;
         });
       }
       updateMedia();
@@ -727,10 +728,10 @@
       };
       function posterURL(i) {
         const portrait = media === 'portrait';
-        return `film_chunks_v7/poster_${portrait ? 'port' : 'land'}_c${i + 1}.webp?v=1797893260`;
+        return `film_chunks_v7/poster_${portrait ? 'port' : 'land'}_c${i + 1}.webp?v=1798237000`;
       }
       function chunkURL(i) {
-        return `film_chunks_v7/${media}_c${i + 1}_${codecKey}.mp4`;
+        return `film_chunks_v7/${media}_c${i + 1}_${codecKey}.mp4${media === 'portrait' && !i ? '?v=1798237000' : ''}`;
       }
       function resolveCodec() {
         const probe = document.createElement('video');
@@ -1055,7 +1056,7 @@
       // betűk 134..687, l teteje 138, alapvonal 327.
       // A film gyöngyének mért helye és átmérője (a filmkocka szélességéhez).
       const FILM_PEARL = {
-        open: { desktop: { x: .7265, y: .623, d: .0312 }, portrait: { x: .521, y: .623, d: .098 } },
+        open: { desktop: { x: .7265, y: .623, d: .0312 }, portrait: { x: .8306, y: .623, d: .098 } },
         close: { desktop: { x: .6763, y: .691, d: .044 }, portrait: { x: .907, y: .693, d: .1387 } }
       };
       function filmPearl(part) {
@@ -1489,7 +1490,7 @@
           autoUsed = true; automatic = {}; introStopped = false;
           lockScroll(true);
           intro.hidden = false;
-          intro.src = `intro_${media}.mp4?v=1797893260`;
+          intro.src = `intro_${media}.mp4?v=1798237000`;
           intro.load();
           intro.play().catch(() => { if (token === generation && automatic && !introStopped) useStatic(); });
         } else {
@@ -1751,7 +1752,7 @@
           }
         } catch { /* Inline stop times and pearl coordinates match film v6. */ }
         try {
-          const response = await fetch('film_chunks_v7/manifest.json');
+          const response = await fetch('film_chunks_v7/manifest.json?v=1798237000');
           if (response.ok) {
             const data = await response.json();
             if (Array.isArray(data.chunks) && data.chunks.length) {
