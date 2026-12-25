@@ -1,0 +1,29 @@
+/* lovay. arculat 1.1 betűk, saját tárhelyről. SIL OFL 1.1, lásd OFL-*.txt. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('Fraunces-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('Inter-Tight-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('Inter-Tight-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('Inter-Tight-Italic.woff2') format('woff2');
+}
