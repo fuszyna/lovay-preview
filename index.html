@@ -327,6 +327,8 @@
     .offer-modal-close:focus-visible { outline: 2px solid #082925; outline-offset: 2px; }
     .offer-modal-kicker { font: 500 11px/1 'Inter Tight', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #845021; margin: 0 0 10px; }
     .offer-modal h3 { font: 400 32px/1.1 'Source Serif 4', serif; margin: 0 0 14px; }
+    .offer-open .offer-cta-note { font-size: 14px; line-height: 1.5; opacity: .85; margin: 12px 0 0; }
+    .dixie-waitlist { margin-top: 40px; }
     .offer-modal-intro { font-size: 15px; line-height: 1.5; opacity: .8; margin: 0 0 22px; }
     .offer-field { display: block; margin-bottom: 16px; }
     .offer-field span { display: block; font: 500 12px/1 'Inter Tight', sans-serif; letter-spacing: .06em; margin-bottom: 6px; }
@@ -483,26 +485,18 @@
           <article class="offer-card is-open" data-card="pilot" id="offer-card-1">
             <button class="offer-card-head" aria-expanded="true" aria-controls="offer-open-1" id="offer-head-1">
               <span class="offer-card-title" role="heading" aria-level="3">Built for You</span>
-              <span class="offer-pill">Pilot programme · Applications open</span>
+              <span class="offer-pill">Coming soon</span>
               <span class="offer-head">Your brand. Your team. Your own AI marketing system.</span>
               <span class="offer-closed">
-                <span class="offer-teaser">A custom AI marketing system, tailored to your brand and your team.</span>
+                <span class="offer-teaser">A custom AI marketing system, built around your brand and your team.</span>
                 <span class="offer-explore" aria-hidden="true">Explore</span>
               </span>
             </button>
             <div class="offer-open" id="offer-open-1" role="region" aria-labelledby="offer-head-1">
-              <p>I build a custom AI marketing system around your brand, tailored to the way your team works.</p>
-              <p>It understands your brand voice, your products and your past campaigns, helping your team plan, create and improve with every round.</p>
-              <div class="offer-lab">What you get</div>
-              <ul>
-                <li>A custom brand knowledge base</li>
-                <li>Planning, content and review workflows</li>
-                <li>A learning loop built around your results</li>
-                <li>Hands-on training for your team</li>
-              </ul>
-              <div class="offer-lab">Ideal for</div>
-              <p class="offer-ideal">Brands with an in-house marketing team ready to build their own AI capabilities and run more of their marketing independently.</p>
-              <button type="button" class="offer-cta" data-open-modal="pilot">Apply for the pilot</button>
+              <p>A custom AI marketing system, built around your brand, your team and the way you work.</p>
+              <p>We're preparing to welcome our first pilot partners.</p>
+              <button type="button" class="offer-cta" data-open-modal="waitlist">Join the waitlist</button>
+              <p class="offer-cta-note">Be the first to know when applications open.</p>
             </div>
           </article>
 
@@ -578,6 +572,10 @@
           <!-- Add src and poster, then remove hidden when the recording is ready. -->
           <video muted loop playsinline preload="none" poster="" hidden aria-label="Dixie screen recording"></video>
           <p>Screen recording – coming soon</p>
+        </div>
+        <div class="dixie-waitlist">
+          <p class="dixie-built">Imagine having your own Dixie.</p>
+          <button type="button" class="offer-cta" data-open-modal="waitlist">Join the waitlist</button>
         </div>
       </div>
     </section>
@@ -1832,18 +1830,18 @@
       const FAILURE = 'Something went wrong and your message wasn\'t sent. Please try again, or write to me at <a href="mailto:hello@bylovay.com">hello@bylovay.com</a>.';
 
       const forms = {
-        pilot: {
-          kicker: 'Apply for the pilot',
-          title: 'A short pre-qualifying questionnaire',
+        waitlist: {
+          kicker: 'Built for You',
+          title: 'Join the waitlist',
+          intro: "Be the first to know when applications open.",
+          privacy: "I'll only use your details to let you know about Built for You and to understand what you need. You can leave the list at any time. Read the [privacy notice].",
           fields: [
             { name: 'name', label: 'Name', type: 'text', required: true },
             { name: 'email', label: 'Email', type: 'email', required: true },
             { name: 'brand', label: 'Brand / Company', type: 'text', required: true },
-            { name: 'team_size', label: 'Team size', type: 'select', options: ['Just me', '2–5 people', '6–15 people', '16+ people'] },
-            { name: 'ai_use', label: 'How does your team use AI today?', type: 'textarea' },
-            { name: 'website', label: 'Website', type: 'text' }
+            { name: 'wish', label: 'What would you want your own Dixie to help with? (optional)', type: 'textarea' }
           ],
-          submitLabel: 'Submit application'
+          submitLabel: 'Join the waitlist'
         },
         discovery: {
           kicker: 'Book a discovery call',
@@ -1933,7 +1931,7 @@
       }
 
       const THANKS = {
-        pilot: "Your application is with me. I'll read it myself and get back to you within two working days.",
+        waitlist: "You're on the list. I'll write to you when applications open.",
         discovery: "Your request is with me. I'll read it myself and get back to you within two working days.",
         project: "Your brief is with me. I'll read it myself and get back to you within two working days."
       };
@@ -2020,7 +2018,7 @@
           </form>`;
         const note = modalBody.querySelector('.offer-privacy');
         // Text nodes and one element only: nothing here is parsed as HTML.
-        note.replaceChildren(...privacyNote.split(/\[([^\]]*)\]/).map((part, i) => {
+        note.replaceChildren(...(form.privacy || privacyNote).split(/\[([^\]]*)\]/).map((part, i) => {
           if (i % 2 === 0) return document.createTextNode(part);
           const link = document.createElement('a');
           link.href = 'privacy.html';
@@ -2029,7 +2027,7 @@
           link.textContent = part;
           return link;
         }));
-        note.hidden = !privacyNote;
+        note.hidden = !(form.privacy || privacyNote);
         bindSubmit(document.getElementById(formId), key, form);
         overlay.hidden = false;
         document.documentElement.classList.add('offer-modal-open');
