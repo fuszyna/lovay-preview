@@ -2090,7 +2090,7 @@
         const at = film.currentTime || 0;
         film.dataset.kind = kind;
         film.poster = `meet-dixie/poster_${kind}.jpg`;
-        film.src = `meet-dixie/meet-dixie_${kind}.mp4?v=2`; // v=2: sound 10 dB lower in the file (iPhone ignores volume set from code)
+        film.src = `meet-dixie/meet-dixie_${kind}.mp4?v=3`; // v=3: sound 20 dB lower in the file (iPhone ignores volume set from code)
         if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
         if (inView && !userPaused) play();
       }
