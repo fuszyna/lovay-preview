@@ -265,10 +265,15 @@
     .dixie-video video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .dixie-video video { cursor:pointer; }
     .dixie-film { position:relative; }
-    .dixie-video-controls { position:absolute; right:16px; bottom:16px; z-index:1; display:flex; gap:8px; }
-    .dixie-video-controls button { min-height:44px; padding:0 18px; border:1px solid #E8C383aa; border-radius:99px; background:#013329d9; color:#FDEFD5; font:500 14px/1 'Inter Tight',sans-serif; cursor:pointer; }
-    .dixie-video-controls button:focus-visible { outline-offset:3px; }
-    @media(max-width:767px) { .dixie-video { aspect-ratio:4/5; margin-top:40px; } .dixie-video-controls { position:static; justify-content:flex-end; margin-top:14px; } }
+    .dixie-video video:focus-visible { outline:2px solid #E8C383; outline-offset:-4px; }
+    .dixie-video::after { content:''; position:absolute; width:72px; height:72px; border-radius:50%; background:#013329d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FDEFD5'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/34px no-repeat; border:1px solid #E8C383aa; opacity:0; transition:opacity .2s; pointer-events:none; }
+    .dixie-video.is-stopped::after { opacity:1; }
+    .dixie-sound { position:absolute; right:16px; bottom:16px; z-index:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid #E8C383aa; border-radius:50%; background:#013329d9; color:#FDEFD5; cursor:pointer; }
+    .dixie-sound svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .dixie-sound .on, .dixie-sound[aria-pressed=true] .off { display:none; }
+    .dixie-sound[aria-pressed=true] .on { display:inline; }
+    .dixie-sound:focus-visible { outline-offset:3px; }
+    @media(max-width:767px) { .dixie-video { aspect-ratio:4/5; margin-top:40px; } .dixie-sound { position:static; margin:14px 0 0 auto; } }
     .contact-section { position:relative; text-align:center; min-height:60vh; }
     .site-footer { background:#013329; text-align:center; padding:48px 20px calc(12px + env(safe-area-inset-bottom, 0px)); }
     .site-footer img { display:block; width:140px; height:auto; margin:0 auto; }
@@ -593,12 +598,11 @@
         <div class="dixie-film">
         <div class="dixie-video">
           <!-- 16:9 above 767px, 4:5 below; the script picks the file and starts it muted when it scrolls into view. -->
-          <video id="dixie-film" muted loop playsinline preload="none" aria-label="Meet Dixie, a 40-second film"></video>
+          <video id="dixie-film" muted loop playsinline preload="none" tabindex="0" aria-label="Meet Dixie, a 40-second film. Press Enter to pause or play."></video>
         </div>
-          <div class="dixie-video-controls">
-            <button type="button" id="dixie-film-play">Play</button>
-            <button type="button" id="dixie-film-sound">Sound on</button>
-          </div>
+        <button type="button" class="dixie-sound" id="dixie-film-sound" aria-label="Sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+        </button>
         </div>
         <div class="dixie-waitlist">
           <p class="dixie-built">Imagine having your own Dixie.</p>
@@ -2070,17 +2074,15 @@
     // Meet Dixie film: responsive source, muted autoplay in view, sound on request.
     (() => {
       const film = document.getElementById('dixie-film');
-      const playBtn = document.getElementById('dixie-film-play');
       const soundBtn = document.getElementById('dixie-film-sound');
       if (!film) return;
       const narrow = matchMedia('(max-width:767px)');
       const calm = matchMedia('(prefers-reduced-motion: reduce)');
       let inView = false, userPaused = calm.matches, heard = false;
-      const play = () => film.play().catch(() => {});
-      const label = () => {
-        playBtn.textContent = film.paused ? 'Play' : 'Pause';
-        soundBtn.textContent = film.muted ? 'Sound on' : 'Sound off';
-      };
+      // The play mark only shows when the visitor stopped the film or the browser refused autoplay (e.g. iPhone Low Power Mode).
+      const mark = stopped => film.parentElement.classList.toggle('is-stopped', stopped);
+      const play = () => film.play().catch(error => { if (error.name === 'NotAllowedError') mark(true); });
+      const label = () => soundBtn.setAttribute('aria-pressed', String(!film.muted));
       function pick() {
         const kind = narrow.matches ? 'mobile' : 'desktop';
         if (film.dataset.kind === kind) return;
@@ -2093,13 +2095,17 @@
       }
       const toggle = () => {
         userPaused = !film.paused;
-        if (userPaused) film.pause(); else play();
+        if (userPaused) { film.pause(); mark(true); } else play();
       };
       film.muted = true;
       pick();
       narrow.addEventListener('change', pick);
       film.addEventListener('click', toggle);
-      playBtn.addEventListener('click', toggle);
+      film.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault(); toggle();
+      });
+      film.addEventListener('play', () => mark(false));
       soundBtn.addEventListener('click', () => {
         film.muted = !film.muted;
         if (!film.muted) {
@@ -2108,7 +2114,8 @@
         }
         label();
       });
-      ['play', 'pause', 'volumechange'].forEach(type => film.addEventListener(type, label));
+      film.addEventListener('volumechange', label);
+      mark(userPaused);
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         if (!inView) film.pause(); else if (!userPaused) play();
