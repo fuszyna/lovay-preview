@@ -71,7 +71,7 @@ const at=(e,m)=>{const r=canvas.getBoundingClientRect();pick(e.clientX-r.left,e.
 el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')at(e,22)});el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pick(-999,-999,1)});
 el.addEventListener('click',e=>at(e,28));document.addEventListener('click',e=>{if(!el.contains(e.target))pick(-999,-999,1)});
 new IntersectionObserver(es=>{for(const e of es){inView=e.isIntersecting;if(e.intersectionRatio>=.3&&!seen){seen=true;born=performance.now()}if(inView)start()}},{threshold:[0,.3]}).observe(el);
-document.addEventListener('visibilitychange',start);reduced.addEventListener('change',start);logo.addEventListener('load',()=>{if(!raf)draw(performance.now(),true)});
+document.addEventListener('visibilitychange',start);reduced.addEventListener('change',start);logo.addEventListener('load',()=>{if(!raf&&by[0])draw(performance.now(),true)});
 new ResizeObserver(layout).observe(el);if(document.fonts)document.fonts.ready.then(layout)}
 document.querySelectorAll('[data-graph]').forEach(graph);
 /* 03: a két jelzés egymás után érkezik */

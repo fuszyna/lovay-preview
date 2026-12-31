@@ -52,10 +52,14 @@
     .topbar::before { content:''; position:absolute; z-index:-1; inset:0 0 -76px; background:linear-gradient(#013329f0 0%, #013329e0 28%, #013329a8 43%, #01332966 57%, #01332930 71%, #0133290e 85%, #01332900 100%); pointer-events:none; }
     .topbar a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:10px 2px; color:#FDEFD5; font:500 15px/1.2 'Inter Tight',sans-serif; letter-spacing:.06em; text-shadow:0 1px 2px #000a, 0 0 14px #011a15cc; white-space:nowrap; pointer-events:auto; }
     @media (hover:hover) { .topbar a:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:8px; } }
-    .skip { position:fixed; z-index:10; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 24px; border:1px solid #FDEFD538; border-radius:999px; background:rgba(1,51,41,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#FDEFD5; font:500 15px/1.2 'Inter Tight',sans-serif; text-shadow:0 1px 3px #000c; white-space:nowrap; animation:skip-pulse 2.4s ease-in-out infinite; transition:opacity .3s ease, visibility 0s; }
+    @font-face { font-family:'Inter Tight'; font-style:normal; font-weight:700; font-display:swap; src:url('fonts/InterTight-normal-latin.woff2') format('woff2'); }
+    /* A film alatt a bal felső részen áll; amikor megjelenik az első szöveg, feljebb csúszik a menü alá, hogy ne takarja. */
+    .skip { position:fixed; z-index:10; left:max(20px, 7vw); top:26vh; top:26svh; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:10px 0; color:#FDEFD5; font:700 18px/1.2 'Inter Tight',sans-serif; letter-spacing:.01em; text-shadow:0 1px 3px #000a, 0 0 16px #011a15cc; white-space:nowrap; transition:opacity .3s ease, visibility 0s, top .6s ease; }
+    .skip.is-parked { top:76px; }
     .skip.is-gone { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .3s ease, visibility 0s .3s; }
-    @keyframes skip-pulse { 0%, 100% { transform:translateX(-50%) scale(1); box-shadow:0 0 0 0 #FDEFD500; } 50% { transform:translateX(-50%) scale(1.06); box-shadow:0 0 22px 6px #FDEFD54d; } }
-    @media (prefers-reduced-motion: reduce) { .skip { animation:none; } }
+    .skip-arrow { display:inline-block; animation:skip-pulse 1.4s ease-in-out infinite; }
+    @keyframes skip-pulse { 0%, 100% { transform:translateY(-2px) scale(1); opacity:.65; } 50% { transform:translateY(3px) scale(1.2); opacity:1; } }
+    @media (prefers-reduced-motion: reduce) { .skip, .skip-arrow { animation:none; transition:none; } }
     .topbar a:focus-visible { outline:none; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:8px; text-decoration-color:#E8C383; }
     .skip:focus-visible { outline:3px solid #E8C383; outline-offset:3px; }
     [id] { scroll-margin-top:90px; }
@@ -87,7 +91,7 @@
       .topbar { padding:12px 20px; }
       .topbar nav { gap:clamp(12px, 5vw, 24px); flex-wrap:nowrap; }
       .topbar a { font-size:14px; letter-spacing:.04em; }
-      .skip { font-size:14px; }
+      .skip { left:20px; font-size:17px; }
       [id] { scroll-margin-top:76px; }
     }
     @media (max-width:359px) {
@@ -416,12 +420,12 @@
   <header class="topbar">
     <nav aria-label="Main navigation">
       <a href="#tovabb">Work with me</a>
-            <a href="meet-dixie/">My AI system</a>
+      <a href="meet-dixie/">My AI system</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
-  <a class="skip" href="#tovabb">Skip intro</a>
+  <a class="skip" href="#tovabb">Skip intro <span class="skip-arrow" aria-hidden="true">↓</span></a>
   <main>
     <section class="film" aria-label="lovay — from the surface to the depths">
       <div class="stage">
@@ -1226,6 +1230,7 @@
         if (!visible && document.activeElement === skip) skip.blur();
       }
       function updateSkip() {
+        $('.skip').classList.toggle('is-parked', mode === 'static' || introStopped || introFinished);
         setSkip(mode === 'static'
           ? copies[2].getBoundingClientRect().top > innerHeight / 2
           : (scrollY - top) / height <= holds[1][1] + .03);
@@ -1521,6 +1526,7 @@
           autoUsed = true; automatic = {}; introStopped = false;
           lockScroll(true);
           intro.hidden = false;
+          updateSkip();
           intro.src = `intro_${media}.mp4?v=1798237000`;
           intro.load();
           intro.play().catch(() => { if (token === generation && automatic && !introStopped) useStatic(); });
@@ -1564,6 +1570,7 @@
       function finishIntro() {
         if (!automatic || introStopped) return;
         intro.pause(); introStopped = true;
+        updateSkip();
         setPlateau(true);
         prepareHandoff();
         wake();
